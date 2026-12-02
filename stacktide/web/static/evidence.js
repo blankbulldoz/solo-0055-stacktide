@@ -16,12 +16,14 @@ export function headline(report, title, metrics, badge, footer) {
     return node
   }))
   const chain = report.bound.path.join(' → ')
-  footer.replaceChildren(el('span', `报告 ${report.report_id.slice(0, 12)}${chain ? ` · 依赖下界路径 ${chain}` : ''}`))
+  const cut = report.cutoff === undefined ? '' : ` · 截点 ${report.cutoff}`
+  footer.replaceChildren(el('span', `报告 ${report.report_id.slice(0, 12)}${cut}${chain ? ` · 依赖下界路径 ${chain}` : ''}`))
 }
 
 function attemptDetails(attempt) {
   const box = el('div', '', 'detail-box')
-  box.append(el('h3', `第 ${attempt.attempt} 次 · ${outcomes[attempt.outcome]} · ${attempt.pool} [${attempt.start}, ${attempt.end})`))
+  const kept = attempt.kept ? ' · 截点前保留' : ''
+  box.append(el('h3', `第 ${attempt.attempt} 次 · ${outcomes[attempt.outcome]} · ${attempt.pool} [${attempt.start}, ${attempt.end})${kept}`))
   const wait = attempt.wait.map(item => `${waits[item.reason]} ${item.from}–${item.to}`).join('，')
   box.append(el('p', wait || '释放后无等待。'))
   box.append(makeTable(['候选池', '数据落地', '最早开工', '完成'],
@@ -71,7 +73,7 @@ export function poolsView(report) {
       [`[${row.from}, ${row.to})`, meter(row.cpu, lane.cpu), meter(row.memory, lane.memory)]), '资源区间'))
     if (lane.ingress.length) box.append(makeTable(['物料', '来源池', '目标任务', '可搬刻度', '入口区间', '搬运量'],
       lane.ingress.map(row => [el('code', row.source), row.origin, el('code', `${row.step} · ${row.attempt}`),
-        row.ready, `[${row.start}, ${row.end})`, row.size]), '入口预留表'))
+        row.ready, `[${row.start}, ${row.end})${row.kept ? ' · 保留' : ''}`, row.size]), '入口预留表'))
     if (lane.blackouts.length) box.append(el('p', `仅计算停用 ${lane.blackouts.map(span => `[${span[0]}, ${span[1]})`).join('、')}`))
     frame.append(box)
   }

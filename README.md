@@ -15,14 +15,15 @@ python3 -m stacktide --port 8755
 1. 工作台打开后自动试算「分片合并与维护窗」。时间轴可点击尝试或搬运，查看所属任务、池候选和等待原因。资源占用视图提供两维用量与入口预留表。
 2. 选择其他内置样例或修改 JSON，再执行试算。在「运行对照」固定当前运行作为基准，再试算另一份输入并生成对照。
 3. 导出报告后可以用「复算报告」重新打开。程序校验内容标识并按原始场景重新推导排程。
+4. 在「接续试算」中填入截点刻度和截点后的池维护窗，以当前报告为基准继续排当天批次。截点前开始的计算与搬运按原计划完成，尚未开始的尝试和搬运重新规划；接续结果同样可以导出和复算核验。
 
 ## 输入和结果
 
 - `pools` 中的 `cpu` 与 `memory` 定义容量，`rate` 定义单任务每刻度的工作量，`bandwidth` 定义每刻度的入口搬运量。`blackouts` 使用 `[开始, 结束)`。
 - `steps` 中的 `work`、`cpu` 与 `memory` 定义任务耗时和资源。`pools` 为空时可使用任何能承载任务的池。`inputs` 中的 `source` 是上游任务 ID，`size` 是搬运量，0 表示仅等待上游成功。可选 `release`、`failures`、`retries` 与 `backoff` 刻画已知释放、失败和重试。所有时间和资源单位都是整数。
-- `examples/merge-window.json` 展示成功重试与错过期限。`examples/pressure.json` 展示早开始池与提早结束池之间的差异。`examples/stalled.json` 展示重试耗尽、内存等待与下游阻塞。
-- API 前缀为 `/stacktide/api/`。使用 `GET examples` 或 `GET examples/{id}` 浏览输入，使用 `POST schedule` 计算、`POST replay` 验证和 `POST compare` 对照。对照请求使用 `{"left": 报告, "right": 报告}`。响应包含中文错误定位或 JSON 结果。请求体上限 16 MiB。
+- `examples/merge-window.json` 展示成功重试与错过期限。`examples/pressure.json` 展示早开始池与提早结束池之间的差异。`examples/stalled.json` 展示重试耗尽、内存等待与下游阻塞。`examples/resume.json` 用于接续试算。
+- API 前缀为 `/stacktide/api/`。使用 `GET examples` 或 `GET examples/{id}` 浏览输入，使用 `POST schedule` 计算、`POST replay` 验证、`POST continue` 接续和 `POST compare` 对照。接续请求使用 `{"report": 报告, "cutoff": 截点, "maintenance": {"池": [[开始, 结束]]}}`，对照请求使用 `{"left": 报告, "right": 报告}`。响应包含中文错误定位或 JSON 结果。请求体上限 16 MiB。
 
 ## 构建与工作流核验
 
-`python3 -m compileall -q stacktide examples` 编译本地源码。`python3 -m examples.walkthrough --help` 列出各个工作流。该入口短暂启动回环 HTTP 服务，输出真实请求的观察值，结束后关闭服务。例如 `python3 -m examples.walkthrough transfer` 查看入口预留表。自动化测试延后。
+`python3 -m compileall -q stacktide examples` 编译本地源码。`python3 -m examples.walkthrough --help` 列出各个工作流。该入口短暂启动回环 HTTP 服务，输出真实请求的观察值，结束后关闭服务。例如 `python3 -m examples.walkthrough transfer` 查看入口预留表，`python3 -m examples.walkthrough continue` 查看接续试算的保留与重排。自动化测试延后。

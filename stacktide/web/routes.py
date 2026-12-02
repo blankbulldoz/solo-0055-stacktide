@@ -2,14 +2,15 @@ from pathlib import Path
 
 from ..model.document import decode
 from ..model.errors import InputError
-from ..records.replay import replay
+from ..records.continuation import continue_request, verify
 from ..records.report import calculate
 from ..views.comparison import compare_results
 from .assets import ASSETS, asset
 
 PREFIX = '/stacktide/'
 EXAMPLES = Path(__file__).resolve().parents[2] / 'examples'
-SCENARIOS = {'merge-window': '分片合并与维护窗', 'pressure': '入口争用与快速池', 'stalled': '耗尽重试后的阻塞'}
+SCENARIOS = {'merge-window': '分片合并与维护窗', 'pressure': '入口争用与快速池', 'stalled': '耗尽重试后的阻塞',
+             'resume': '维护变更后的接续'}
 
 
 def sample(key):
@@ -36,9 +37,11 @@ def post(path, raw):
     if path == PREFIX + 'api/schedule':
         return calculate(body)
     if path == PREFIX + 'api/replay':
-        return replay(body)
+        return verify(body)
+    if path == PREFIX + 'api/continue':
+        return continue_request(body)
     if path == PREFIX + 'api/compare':
         if not isinstance(body, dict) or set(body) != {'left', 'right'}:
             raise InputError('对照', '需要 left 与 right 两份报告')
-        return compare_results(replay(body['left']), replay(body['right']))
+        return compare_results(verify(body['left']), verify(body['right']))
     raise KeyError(path)

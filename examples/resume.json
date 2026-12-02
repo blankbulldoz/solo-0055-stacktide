@@ -1,0 +1,15 @@
+{
+  "name": "维护变更后的接续",
+  "deadline": 20,
+  "pools": [
+    {"id":"origin", "cpu":4, "memory":12, "rate":2, "bandwidth":4},
+    {"id":"target", "cpu":4, "memory":12, "rate":3, "bandwidth":2},
+    {"id":"third", "cpu":2, "memory":8, "rate":2, "bandwidth":2}
+  ],
+  "steps": [
+    {"id":"source", "work":4, "cpu":2, "memory":4, "pools":["origin"]},
+    {"id":"long", "work":16, "cpu":3, "memory":4, "pools":["origin"], "release":2},
+    {"id":"consumer", "work":6, "cpu":2, "memory":4, "pools":["target"], "inputs":[{"source":"source","size":8}], "failures":1, "retries":1, "backoff":1},
+    {"id":"other", "work":4, "cpu":2, "memory":4, "pools":["third"], "inputs":[{"source":"source","size":14}]}
+  ]
+}

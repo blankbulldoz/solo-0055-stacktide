@@ -4,7 +4,11 @@ from .types import Allocation
 
 
 class ScheduleState:
-    def __init__(self, scenario):
+    def __init__(self, scenario, floor=0):
+        # floor: nothing new may start before this tick (0 for a fresh schedule).
+        self.floor = floor
+        # landed: (step, source, destination) -> tick a kept transfer makes input usable.
+        self.landed = {}
         self.allocations = {pool.id: [] for pool in scenario.pools}
         self.ingress = {pool.id: [] for pool in scenario.pools}
         self.publications = {}

@@ -109,9 +109,27 @@ def replay(client):
             'altered': rejected(client, 'replay', invalid)}
 
 
+def continuation(client):
+    base = client.schedule('resume')
+    result = client.call('continue', {'report': base, 'cutoff': 7, 'maintenance': {'target': [[9, 10]]}})
+    lanes = {lane['pool']: lane for lane in result['lanes']}
+    consumer = result['steps']['consumer']['attempts']
+    return {'cutoff': result['cutoff'],
+            'kept_transfers': lanes['target']['ingress'],
+            'retry_after_history': [{key: row.get(key) for key in ('attempt', 'start', 'end', 'outcome', 'kept')}
+                                    for row in consumer],
+            'in_flight_reuse': {'third_ingress': lanes['third']['ingress'],
+                                'other_start': result['steps']['other']['attempts'][0]['start']},
+            'finish': result['summary']['finish'],
+            'conflict_rejected': rejected(client, 'continue',
+                                          {'report': base, 'cutoff': 7, 'maintenance': {'origin': [[7, 9]]}}),
+            'continuation_verified': client.call('replay', result)['report_id'] == result['report_id'],
+            'base_report_replays': client.call('replay', base)['report_id'] == base['report_id']}
+
+
 WORKFLOWS = {'import': import_graph, 'bound': bound, 'plan': plan, 'transfer': transfer,
              'retry': retries, 'resources': resources, 'wait': wait, 'compare': compare,
-             'export': export, 'replay': replay}
+             'export': export, 'replay': replay, 'continue': continuation}
 
 
 def main():

@@ -2,7 +2,8 @@ import {el, makeTable, panel} from './dom.js'
 import {outcomes} from './vocabulary.js'
 
 function scaleOf(report) {
-  const horizon = Math.max(report.summary.finish, report.summary.deadline, ...report.lanes.flatMap(lane => lane.blackouts.map(span => span[1])))
+  const horizon = Math.max(report.summary.finish, report.summary.deadline, report.cutoff ?? 0,
+    ...report.lanes.flatMap(lane => lane.blackouts.map(span => span[1])))
   const raw = Math.max(1, Math.ceil(horizon / 8))
   const base = 10 ** Math.floor(Math.log10(raw))
   const interval = Math.ceil(raw / base) * base
@@ -23,7 +24,7 @@ function bar(from, to, scale, level, tone, title, action) {
   return tag
 }
 
-function laneTrack(lane, scale, deadline, inspect) {
+function laneTrack(lane, scale, deadline, inspect, cutoff) {
   const track = el('div', '', 'track')
   const height = []
   for (const [start, end] of lane.blackouts) track.append(bar(start, end, scale, 0, 'blackout', '维护窗口'))
@@ -31,17 +32,26 @@ function laneTrack(lane, scale, deadline, inspect) {
     let level = height.findIndex(next => next <= entry.start)
     if (level < 0) level = height.length
     height[level] = entry.end
-    track.append(bar(entry.start, entry.end, scale, level, entry.outcome,
-      `${entry.step} · ${entry.attempt}`, () => inspect(entry.step)))
+    const tag = bar(entry.start, entry.end, scale, level, entry.outcome,
+      `${entry.step} · ${entry.attempt}`, () => inspect(entry.step))
+    if (entry.kept) tag.dataset.kept = 'true'
+    track.append(tag)
   }
   const rows = Math.max(1, height.length)
   for (const move of lane.ingress) {
-    track.append(bar(move.start, move.end, scale, rows, 'transfer', `${move.source} → ${move.step}`, () => inspect(move.step)))
+    const tag = bar(move.start, move.end, scale, rows, 'transfer', `${move.source} → ${move.step}`, () => inspect(move.step))
+    if (move.kept) tag.dataset.kept = 'true'
+    track.append(tag)
   }
   track.style.minHeight = `${23 * (rows + (lane.ingress.length ? 1 : 0)) + 6}px`
   const line = el('span', '', 'deadline-line')
   line.style.setProperty('--left', `${100 * deadline / scale}%`)
   track.append(line)
+  if (cutoff !== undefined) {
+    const mark = el('span', '', 'cutoff-line')
+    mark.style.setProperty('--left', `${100 * cutoff / scale}%`)
+    track.append(mark)
+  }
   return track
 }
 
@@ -56,6 +66,7 @@ export function timeline(report, inspect) {
     legend.append(entry)
   }
   legend.append(el('span', `虚线：期限 ${report.summary.deadline}`))
+  if (report.cutoff !== undefined) legend.append(el('span', `实线：截点 ${report.cutoff}（左侧按原计划保留）`))
   header.append(legend)
   const {interval, end} = scaleOf(report)
   const scroll = el('div', '', 'timeline-scroll')
@@ -66,7 +77,7 @@ export function timeline(report, inspect) {
   for (const lane of report.lanes) {
     const label = el('div', '', 'lane-label')
     label.append(el('b', lane.pool, 'num'), el('small', `${lane.cpu} 槽 / ${lane.memory} 内存`))
-    chart.append(label, laneTrack(lane, end, report.summary.deadline, inspect))
+    chart.append(label, laneTrack(lane, end, report.summary.deadline, inspect, report.cutoff))
   }
   scroll.append(chart)
   frame.append(scroll)

@@ -5,11 +5,15 @@ from .state import ScheduleState
 POLICY = 'earliest-start/1'
 
 
-def run_schedule(scenario, graph):
-    """Construct a deterministic non-preemptive schedule, without wall-clock I/O."""
+def run_schedule(scenario, graph, state=None, waiting=None):
+    """Construct a deterministic non-preemptive schedule, without wall-clock I/O.
+
+    A pre-seeded state and waiting map continue an earlier schedule; by default
+    the run starts empty with every step released at its own release tick.
+    """
     bound = dependency_bound(scenario, graph)
-    state = ScheduleState(scenario)
-    waiting = {step.id: step.release for step in scenario.steps}
+    state = state if state is not None else ScheduleState(scenario)
+    waiting = dict(waiting) if waiting is not None else {step.id: step.release for step in scenario.steps}
     while waiting:
         contest = []
         for key in graph.order:

@@ -26,6 +26,17 @@
       <textarea id="document" rows="18" spellcheck="false" wrap="off" aria-describedby="notice"></textarea>
       <button id="run" class="run">执行试算 <span aria-hidden="true">→</span></button>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      <details id="continuation">
+        <summary>接续试算</summary>
+        <div class="continuation-body">
+          <p>以当前报告为基准，从截点刻度继续排当天批次。截点前开始的计算与搬运按原计划完成，尚未开始的尝试和搬运重新规划。</p>
+          <label for="cutoff">截点刻度</label>
+          <input id="cutoff" type="number" min="0" max="100000" step="1" value="0">
+          <label for="maintenance">截点后的池维护窗（JSON）</label>
+          <textarea id="maintenance" rows="3" spellcheck="false" wrap="off" placeholder='{"birch": [[20, 24]]}'></textarea>
+          <button id="continue-run" class="run">从截点接续 <span aria-hidden="true">→</span></button>
+        </div>
+      </details>
       <details><summary>输入约定</summary><p>时间用整数刻度，资源和搬运量均为整数。工作量除以池速率后向上取整。维护窗形如 [14, 18)，结束刻度可以开工。依赖的搬运量设为 0 时只保留顺序约束。</p></details>
     </aside>
     <section class="workspace" aria-labelledby="scenario-title">

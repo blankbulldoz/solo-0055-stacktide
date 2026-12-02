@@ -9,7 +9,7 @@ const picker = find('example')
 const file = find('report-file')
 const panel = find('panel')
 const tabs = [...document.querySelectorAll('[data-view]')]
-const freeze = [editor, picker, find('reset'), find('run'), find('load-report')]
+const freeze = [editor, picker, find('reset'), find('run'), find('load-report'), find('continue-run')]
 let report, reference, delta, focused
 let view = 'timeline'
 let busy = false
@@ -91,6 +91,18 @@ find('run').addEventListener('click', () => operation(async () => {
   notify('排程结果已更新。')
 }))
 find('reset').addEventListener('click', () => operation(async () => { await loadSample(); notify('已恢复样例输入。') }))
+find('continue-run').addEventListener('click', () => operation(async () => {
+  if (!report) throw new Error('请先执行试算或复算报告。')
+  let maintenance
+  try {
+    maintenance = find('maintenance').value.trim() ? JSON.parse(find('maintenance').value) : {}
+  } catch {
+    throw new Error('维护窗需要是 JSON 对象，形如 {"birch": [[20, 24]]}。')
+  }
+  notify('正在接续试算…')
+  install(await request('continue', JSON.stringify({report, cutoff: Number(find('cutoff').value), maintenance})))
+  notify('接续结果已生成，可导出或用复算报告核验。')
+}))
 picker.addEventListener('change', () => operation(async () => { await loadSample(); notify('样例输入已载入。') }))
 find('load-report').addEventListener('click', () => file.click())
 find('download').addEventListener('click', () => download(report))
