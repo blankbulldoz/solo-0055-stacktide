@@ -1,0 +1,43 @@
+.masthead{min-height:68px;padding:.75rem clamp(1rem,4vw,4.25rem);background:#183c2d;color:#f8fbec;display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:4px solid #a7bd81}
+.identity{display:flex;align-items:center;gap:.7rem;font-size:1.19rem;font-weight:800;letter-spacing:.07em;line-height:1.2}
+.identity small{display:block;letter-spacing:.06em;color:#d7e3ca;font-weight:500;margin-top:.12rem}
+.mark{display:grid;place-items:center;width:38px;height:38px;background:#dfeacb;color:#1e5238;font:800 1.8rem var(--mono);border-radius:9px}
+.top-actions{display:flex;gap:.5rem}
+.quiet{background:#264b38;color:#f5f8ed;border-color:#557662}
+.quiet:hover:not(:disabled){color:var(--deep)}
+.shell{width:min(1560px,100%);margin:auto;padding:clamp(.8rem,3vw,3rem) clamp(.8rem,4vw,4.25rem);display:grid;grid-template-columns:minmax(230px,288px) minmax(0,1fr);gap:clamp(1rem,3vw,2.8rem);align-items:start}
+.input-dock{background:var(--panel);border:1px solid var(--line);border-top:3px solid #718954;border-radius:8px;padding:1rem;display:grid;gap:.62rem}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.25rem}
+.text-button{border:0;background:transparent;padding:.3rem;color:var(--deep)}
+select,textarea{width:100%;border-radius:5px;border:1px solid #bec9b9;background:#f8f9f2;padding:.52rem}
+textarea{height:clamp(250px,38vh,410px);min-height:150px;resize:vertical;font: .76rem/1.6 var(--mono);tab-size:2}
+.run{background:var(--deep);border-color:var(--deep);color:#fff;display:flex;justify-content:space-between;padding:.68rem .8rem}
+.run:hover:not(:disabled){color:var(--deep)}
+.notice{min-height:1rem;color:var(--muted);font-size:.77rem;line-height:1.5;overflow-wrap:anywhere}
+.notice[data-error="true"]{color:var(--rust);font-weight:700}
+.input-dock details{border-top:1px solid var(--line);padding-top:.55rem;color:var(--muted);font-size:.78rem;line-height:1.6}
+summary{cursor:pointer;font-weight:680}
+.input-dock details p{margin:.45rem 0 .1rem}
+.scenario-head{display:flex;gap:.7rem;justify-content:space-between;align-items:end;margin:.16rem 0 1.1rem}
+.scope{font-size:.76rem;color:#56704d;margin-bottom:.42rem;font-weight:750;letter-spacing:.1em}
+.verdict{white-space:nowrap;background:var(--lime);color:var(--deep);padding:.38rem .56rem;font-size:.75rem;font-weight:750;border-radius:4px}
+.verdict:empty{display:none}
+.verdict[data-warning="true"]{background:var(--ember);color:var(--rust)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:1rem}
+.metrics:empty{display:none}
+.metric{padding:.84rem .95rem;border-right:1px solid var(--line)}
+.metric:last-child{border:0}
+.metric span{display:block;color:var(--muted);font-size:.74rem;font-weight:650}
+.metric strong{display:block;font:750 1.62rem var(--mono);margin:.3rem 0 .16rem}
+.metric small{color:var(--muted)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tablist{display:flex;align-items:stretch;gap:0;padding:0 .7rem;border-bottom:1px solid var(--line);overflow:auto}
+.tablist button{white-space:nowrap;border:0;border-radius:0;border-bottom:3px solid transparent;background:transparent;padding:.75rem .7rem .62rem;color:var(--muted)}
+.tablist button[aria-pressed="true"]{border-bottom-color:#4f754f;color:var(--deep)}
+.panel-pad{padding:1rem}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+#footnote{color:var(--muted);font-size:.76rem;margin:.8rem 0;line-height:1.6;overflow-wrap:anywhere}
+.detail-box{border:1px solid var(--line);border-radius:6px;margin-bottom:.55rem;padding:.66rem .75rem}
+.detail-box p{margin:.48rem 0;font-size:.79rem;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.detail-box[data-selected="true"]{border-color:var(--green);background:#f4f7eb}
+@media(max-width:760px){.shell{display:flex;flex-direction:column-reverse;align-items:stretch}.scenario-head{align-items:start}.metric{padding:.55rem .5rem}.metric strong{font-size:1.26rem}.metrics small{font-size:.66rem}.input-dock textarea{height:270px}.masthead{padding:.65rem .82rem}.quiet{padding:.45rem .5rem}}

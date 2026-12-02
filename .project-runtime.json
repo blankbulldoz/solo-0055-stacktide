@@ -1,0 +1,56 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q stacktide examples",
+  "run_command": "python3 -m stacktide --port 8755",
+  "workflow_checks": [
+    {
+      "workflow_id": "import",
+      "command": "python3 -m examples.walkthrough import"
+    },
+    {
+      "workflow_id": "bound",
+      "command": "python3 -m examples.walkthrough bound"
+    },
+    {
+      "workflow_id": "plan",
+      "command": "python3 -m examples.walkthrough plan"
+    },
+    {
+      "workflow_id": "transfer",
+      "command": "python3 -m examples.walkthrough transfer"
+    },
+    {
+      "workflow_id": "retry",
+      "command": "python3 -m examples.walkthrough retry"
+    },
+    {
+      "workflow_id": "resources",
+      "command": "python3 -m examples.walkthrough resources"
+    },
+    {
+      "workflow_id": "wait",
+      "command": "python3 -m examples.walkthrough wait"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m examples.walkthrough compare"
+    },
+    {
+      "workflow_id": "export",
+      "command": "python3 -m examples.walkthrough export"
+    },
+    {
+      "workflow_id": "replay",
+      "command": "python3 -m examples.walkthrough replay"
+    }
+  ]
+}

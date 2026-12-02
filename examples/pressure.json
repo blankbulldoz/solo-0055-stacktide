@@ -1,0 +1,16 @@
+{
+  "name": "入口争用与快速池",
+  "deadline": 20,
+  "pools": [
+    {"id":"ridge", "cpu":8, "memory":16, "rate":1, "bandwidth":2},
+    {"id":"spire", "cpu":8, "memory":16, "rate":5, "bandwidth":3, "blackouts":[[10,13]]},
+    {"id":"croft", "cpu":4, "memory":8, "rate":2, "bandwidth":2}
+  ],
+  "steps": [
+    {"id":"unroll", "work":2, "cpu":4, "memory":5, "pools":["ridge"]},
+    {"id":"companion", "work":4, "cpu":4, "memory":8, "pools":["spire"], "inputs":[{"source":"unroll","size":15}]},
+    {"id":"derive", "work":13, "cpu":4, "memory":9, "pools":["ridge","spire"], "inputs":[{"source":"unroll","size":6}]},
+    {"id":"index", "work":4, "cpu":3, "memory":8, "pools":["spire"], "inputs":[{"source":"derive","size":12}]},
+    {"id":"seal", "work":3, "cpu":3, "memory":6, "pools":["croft"], "inputs":[{"source":"index","size":3},{"source":"companion","size":4}]}
+  ]
+}

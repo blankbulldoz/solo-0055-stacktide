@@ -1,0 +1,2347 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "计算引擎",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "技术讨论",
+    "问题排查与诊断"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "候选与物料、规则和内容寻址报告提供接续、冗余、跨轮物料复用和期限鲁棒推演机会。",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py",
+        "stacktide/engine/transfers.py",
+        "stacktide/records/report.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "已核验图校验、试算、报告复算和页面流程。未确认可独立复现并达到困难级的基线缺陷。",
+      "source_anchors": []
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "可围绕构造排程与观察记录的确定性合同设计内部边界重构，本次优先选择可以观察到独立交付的其他任务。",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py",
+        "stacktide/engine/state.py",
+        "stacktide/views/timeline.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "排程、同名对照和等待明细提供三个已工作入口。",
+      "source_anchors": [
+        "stacktide/engine/candidates.py",
+        "stacktide/views/comparison.py",
+        "stacktide/views/wait.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "基线使用标准库及浏览器标准接口，未指定具体迁移目标或必须共存的两套外部合同。",
+      "source_anchors": [
+        "stacktide/web/server.py",
+        "stacktide/model/document.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "可通过公开排程与事件结果独立验证区间边界、竞争和成功发布。",
+      "source_anchors": [
+        "stacktide/engine/capacity.py",
+        "stacktide/views/timeline.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "README 与项目规格已记录现有规则，未核实必须维护的多版本手册或交接债务。",
+      "source_anchors": []
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "择局适合讨论何时能发布此前缀仍能兑现的进度合同。",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py",
+        "stacktide/engine/state.py",
+        "stacktide/views/timeline.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "默认样例错过期限，区间证据和可控参数足以核实为什么单改入口带宽无效。",
+      "source_anchors": [
+        "stacktide/engine/candidates.py",
+        "stacktide/views/wait.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "当前为使用回环地址的单进程试算服务，未核实生产发布、故障转移或部署要求。",
+      "source_anchors": [
+        "stacktide/web/server.py",
+        "stacktide/__main__.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "现有材料主要支持在仓库中构造、计算及复算，未验证独立的可交付外部材料工作流。",
+      "source_anchors": [
+        "stacktide/records/report.py",
+        "stacktide/records/replay.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "scenario",
+      "label": "场景",
+      "relations": [
+        "contains.pool",
+        "contains.step"
+      ],
+      "invariants": [
+        "输入标识是规范化场景的摘要"
+      ]
+    },
+    {
+      "id": "pool",
+      "label": "工作池",
+      "relations": [
+        "offers.capacity",
+        "has.maintenance"
+      ],
+      "invariants": [
+        "两个维度必须同时承载请求"
+      ]
+    },
+    {
+      "id": "step",
+      "label": "计算任务",
+      "relations": [
+        "has.attempt",
+        "requires.edge"
+      ],
+      "invariants": [
+        "有向依赖无环"
+      ]
+    },
+    {
+      "id": "edge",
+      "label": "输入边",
+      "relations": [
+        "links.step.to.step"
+      ],
+      "invariants": [
+        "输入物料只取上游成功结果"
+      ]
+    },
+    {
+      "id": "attempt",
+      "label": "执行尝试",
+      "relations": [
+        "holds.pool.reservation"
+      ],
+      "invariants": [
+        "仅成功尝试能发布"
+      ]
+    },
+    {
+      "id": "transfer",
+      "label": "搬运区间",
+      "relations": [
+        "stages.edge.at.pool"
+      ],
+      "invariants": [
+        "目标入口区间互斥"
+      ]
+    },
+    {
+      "id": "allocation",
+      "label": "计算占用",
+      "relations": [
+        "uses.pool.resources"
+      ],
+      "invariants": [
+        "时间半开，计算与维护不能相交"
+      ]
+    },
+    {
+      "id": "publication",
+      "label": "成功输出",
+      "relations": [
+        "produced.by.attempt"
+      ],
+      "invariants": [
+        "结束后才能被下一步消费"
+      ]
+    },
+    {
+      "id": "report",
+      "label": "计算报告",
+      "relations": [
+        "identifies.scenario",
+        "records.timeline"
+      ],
+      "invariants": [
+        "可用确定性规则复算"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "step",
+      "states": [
+        "waiting",
+        "succeeded",
+        "failed",
+        "ineligible",
+        "blocked"
+      ],
+      "transitions": [
+        "waiting->succeeded",
+        "waiting->failed",
+        "waiting->ineligible",
+        "waiting->blocked"
+      ],
+      "invariants": [
+        "终态不再加入竞争"
+      ]
+    },
+    {
+      "subject": "attempt",
+      "states": [
+        "proposed",
+        "reserved",
+        "succeeded",
+        "retry",
+        "failed"
+      ],
+      "transitions": [
+        "proposed->reserved",
+        "reserved->succeeded",
+        "reserved->retry",
+        "reserved->failed"
+      ],
+      "invariants": [
+        "只有选中候选能占用资源并获得结果"
+      ]
+    },
+    {
+      "subject": "transfer",
+      "states": [
+        "available",
+        "reserved",
+        "landed"
+      ],
+      "transitions": [
+        "available->reserved",
+        "reserved->landed"
+      ],
+      "invariants": [
+        "时间顺序由上游完成与入口空隙确定"
+      ]
+    },
+    {
+      "subject": "publication",
+      "states": [
+        "absent",
+        "available"
+      ],
+      "transitions": [
+        "absent->available"
+      ],
+      "invariants": [
+        "仅成功尝试结束后可用"
+      ]
+    },
+    {
+      "subject": "report",
+      "states": [
+        "calculated",
+        "submitted",
+        "verified",
+        "rejected"
+      ],
+      "transitions": [
+        "calculated->submitted",
+        "submitted->verified",
+        "submitted->rejected"
+      ],
+      "invariants": [
+        "重放结果身份必须一致"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "graph-dependencies",
+      "occupied_by": [
+        "stacktide/model/graph.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "pool-eligibility",
+      "occupied_by": [
+        "stacktide/model/pools.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "window-normalization",
+      "occupied_by": [
+        "stacktide/model/pools.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "duration-range",
+      "occupied_by": [
+        "stacktide/engine/bounds.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "remaining-rank",
+      "occupied_by": [
+        "stacktide/engine/bounds.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "calendar-handoff",
+      "occupied_by": [
+        "stacktide/engine/capacity.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "joint-capacity",
+      "occupied_by": [
+        "stacktide/engine/capacity.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "ingress-serialization",
+      "occupied_by": [
+        "stacktide/engine/transfers.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "local-publication",
+      "occupied_by": [
+        "stacktide/engine/transfers.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "candidate-commit",
+      "occupied_by": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "released-retry",
+      "occupied_by": [
+        "stacktide/engine/state.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "blocked-successor",
+      "occupied_by": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "ordered-events",
+      "occupied_by": [
+        "stacktide/views/timeline.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "measured-wait",
+      "occupied_by": [
+        "stacktide/views/wait.py"
+      ],
+      "available": true
+    },
+    {
+      "family": "report-identity",
+      "occupied_by": [
+        "stacktide/records/replay.py"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "graph-dependencies",
+      "anchor": "stacktide/model/graph.py::build_graph",
+      "entry": "import",
+      "distinct_outcome": "表达可替代来源分组",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "pool-eligibility",
+      "anchor": "stacktide/model/pools.py::eligible",
+      "entry": "resources",
+      "distinct_outcome": "为可选池加入资源专属接收约束",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "window-normalization",
+      "anchor": "stacktide/model/pools.py::parse_blackouts",
+      "entry": "export",
+      "distinct_outcome": "为接续场景组合截点以后的维护",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "duration-range",
+      "anchor": "stacktide/engine/bounds.py::duration",
+      "entry": "bound",
+      "distinct_outcome": "分析一组候选工量下的期限区间",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "remaining-rank",
+      "anchor": "stacktide/engine/bounds.py::dependency_bound",
+      "entry": "bound",
+      "distinct_outcome": "为方案搜索复用可证依赖下界",
+      "mechanism": "ranking_reorder"
+    },
+    {
+      "id": "calendar-handoff",
+      "anchor": "stacktide/engine/capacity.py::open_interval",
+      "entry": "resources",
+      "distinct_outcome": "从已开始的计算段接续新排程",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "joint-capacity",
+      "anchor": "stacktide/engine/capacity.py::event_profile",
+      "entry": "resources",
+      "distinct_outcome": "为占用开出反事实执行证据",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "ingress-serialization",
+      "anchor": "stacktide/engine/transfers.py::stage_inputs",
+      "entry": "transfer",
+      "distinct_outcome": "在有字节容量的目标池重复利用物料",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "local-publication",
+      "anchor": "stacktide/engine/transfers.py::stage_inputs",
+      "entry": "transfer",
+      "distinct_outcome": "通过内容身份规划跨运行命中",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "candidate-commit",
+      "anchor": "stacktide/engine/scheduler.py::run_schedule",
+      "entry": "plan",
+      "distinct_outcome": "对现场进度发布前缀负责",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "released-retry",
+      "anchor": "stacktide/engine/state.py::reserve",
+      "entry": "retry",
+      "distinct_outcome": "在截点继承失败消耗和下一次释放",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "blocked-successor",
+      "anchor": "stacktide/engine/scheduler.py::run_schedule",
+      "entry": "retry",
+      "distinct_outcome": "引入冗余组后局部失败仍可能满足下游",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "ordered-events",
+      "anchor": "stacktide/views/timeline.py::event_log",
+      "entry": "plan",
+      "distinct_outcome": "引入对报告时点的可信进度交接",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "measured-wait",
+      "anchor": "stacktide/views/wait.py::waiting_chain",
+      "entry": "wait",
+      "distinct_outcome": "为实际运行截点保留已有证据",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "report-identity",
+      "anchor": "stacktide/records/replay.py::replay",
+      "entry": "replay",
+      "distinct_outcome": "把历史运行约束接入下一份计划身份",
+      "mechanism": "idempotency"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "import",
+      "description": "输入次序与真实先决关系",
+      "observable_failure": "循环被误认为有合法先后"
+    },
+    {
+      "workflow_id": "bound",
+      "description": "放松耗时可以小于实际完工",
+      "observable_failure": "用下界承诺实际完工"
+    },
+    {
+      "workflow_id": "plan",
+      "description": "维护与资源预留影响实际可用区间",
+      "observable_failure": "计算段进入维护窗口"
+    },
+    {
+      "workflow_id": "transfer",
+      "description": "上游结束不等于输入可在目标池消费",
+      "observable_failure": "重叠搬运挤占同一通道"
+    },
+    {
+      "workflow_id": "retry",
+      "description": "尝试完结与发布是不同事件",
+      "observable_failure": "失败被当作成功沿依赖传播"
+    },
+    {
+      "workflow_id": "resources",
+      "description": "两维余量的可用性不一定同时成立",
+      "observable_failure": "单维筛选造成内存超额"
+    },
+    {
+      "workflow_id": "wait",
+      "description": "所选放置的等待与候选替换后的结果不同",
+      "observable_failure": "把展示区间误当成排程可节省刻度"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "同名标识的尝试签名和全局完工可以独立变化",
+      "observable_failure": "用摘要或任务数组位置代替任务对照"
+    },
+    {
+      "workflow_id": "export",
+      "description": "等价表示应有同一可重放结果",
+      "observable_failure": "格式重排造成伪差异"
+    },
+    {
+      "workflow_id": "replay",
+      "description": "内容标识是自洽和复算的双重证据之一",
+      "observable_failure": "接受自洽但非实际计算的报告"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "功能开发-graph-dependencies",
+      "task_type": "功能开发",
+      "capability_family": "graph-dependencies",
+      "subject": "计算图",
+      "state": "已通过验证",
+      "invariant": "任一必需上游成功前不可放置后继",
+      "observable": "表达可替代来源分组",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "stacktide/model/graph.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "build_graph"
+        ],
+        "files": [
+          "stacktide/model/graph.py"
+        ]
+      },
+      "extension_seam_id": "graph-dependencies"
+    },
+    {
+      "id": "功能开发-pool-eligibility",
+      "task_type": "功能开发",
+      "capability_family": "pool-eligibility",
+      "subject": "工作池",
+      "state": "请求放置",
+      "invariant": "同时满足计算槽和内存",
+      "observable": "为可选池加入资源专属接收约束",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "eligible"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "extension_seam_id": "pool-eligibility"
+    },
+    {
+      "id": "功能开发-window-normalization",
+      "task_type": "功能开发",
+      "capability_family": "window-normalization",
+      "subject": "维护窗",
+      "state": "规范化",
+      "invariant": "相邻窗口合并且端点语义一致",
+      "observable": "为接续场景组合截点以后的维护",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "parse_blackouts"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "extension_seam_id": "window-normalization"
+    },
+    {
+      "id": "功能开发-duration-range",
+      "task_type": "功能开发",
+      "capability_family": "duration-range",
+      "subject": "单任务速率",
+      "state": "算工量转时长",
+      "invariant": "分池向上取整",
+      "observable": "分析一组候选工量下的期限区间",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "duration"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "extension_seam_id": "duration-range"
+    },
+    {
+      "id": "功能开发-remaining-rank",
+      "task_type": "功能开发",
+      "capability_family": "remaining-rank",
+      "subject": "依赖秩",
+      "state": "竞争同刻开工",
+      "invariant": "较长剩余链先获得容量",
+      "observable": "为方案搜索复用可证依赖下界",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "dependency_bound"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "extension_seam_id": "remaining-rank"
+    },
+    {
+      "id": "功能开发-calendar-handoff",
+      "task_type": "功能开发",
+      "capability_family": "calendar-handoff",
+      "subject": "计算活动段",
+      "state": "同刻释放/接续",
+      "invariant": "同一槽可在端点交接",
+      "observable": "从已开始的计算段接续新排程",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "open_interval"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "extension_seam_id": "calendar-handoff"
+    },
+    {
+      "id": "功能开发-joint-capacity",
+      "task_type": "功能开发",
+      "capability_family": "joint-capacity",
+      "subject": "两维用量",
+      "state": "计算活动同时运行",
+      "invariant": "每个区间的两个独立合计均合法",
+      "observable": "为占用开出反事实执行证据",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_profile"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "extension_seam_id": "joint-capacity"
+    },
+    {
+      "id": "功能开发-ingress-serialization",
+      "task_type": "功能开发",
+      "capability_family": "ingress-serialization",
+      "subject": "入口预留",
+      "state": "远端发布后",
+      "invariant": "同一目标池上的搬运互斥",
+      "observable": "在有字节容量的目标池重复利用物料",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "extension_seam_id": "ingress-serialization"
+    },
+    {
+      "id": "功能开发-local-publication",
+      "task_type": "功能开发",
+      "capability_family": "local-publication",
+      "subject": "输出发布",
+      "state": "上游成功结束",
+      "invariant": "同池和零尺寸不占通道",
+      "observable": "通过内容身份规划跨运行命中",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "extension_seam_id": "local-publication"
+    },
+    {
+      "id": "功能开发-candidate-commit",
+      "task_type": "功能开发",
+      "capability_family": "candidate-commit",
+      "subject": "择局",
+      "state": "有多个候选",
+      "invariant": "落选的计算与搬运均不提交",
+      "observable": "对现场进度发布前缀负责",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "extension_seam_id": "candidate-commit"
+    },
+    {
+      "id": "功能开发-released-retry",
+      "task_type": "功能开发",
+      "capability_family": "released-retry",
+      "subject": "尝试",
+      "state": "收到失败结果",
+      "invariant": "退避后才再次参与择局",
+      "observable": "在截点继承失败消耗和下一次释放",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "stacktide/engine/state.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "reserve"
+        ],
+        "files": [
+          "stacktide/engine/state.py"
+        ]
+      },
+      "extension_seam_id": "released-retry"
+    },
+    {
+      "id": "功能开发-blocked-successor",
+      "task_type": "功能开发",
+      "capability_family": "blocked-successor",
+      "subject": "终态",
+      "state": "失败或无可用池",
+      "invariant": "失败源没有输出、独立分支续跑",
+      "observable": "引入冗余组后局部失败仍可能满足下游",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "extension_seam_id": "blocked-successor"
+    },
+    {
+      "id": "功能开发-ordered-events",
+      "task_type": "功能开发",
+      "capability_family": "ordered-events",
+      "subject": "事件",
+      "state": "同刻完成与开工",
+      "invariant": "结果结束事件排在新开始前",
+      "observable": "引入对报告时点的可信进度交接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/timeline.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_log"
+        ],
+        "files": [
+          "stacktide/views/timeline.py"
+        ]
+      },
+      "extension_seam_id": "ordered-events"
+    },
+    {
+      "id": "功能开发-measured-wait",
+      "task_type": "功能开发",
+      "capability_family": "measured-wait",
+      "subject": "任务等待",
+      "state": "输入落地后",
+      "invariant": "显示门槛沿所选放置依次报告互不重叠的区间",
+      "observable": "为实际运行截点保留已有证据",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/wait.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "waiting_chain"
+        ],
+        "files": [
+          "stacktide/views/wait.py"
+        ]
+      },
+      "extension_seam_id": "measured-wait"
+    },
+    {
+      "id": "功能开发-report-identity",
+      "task_type": "功能开发",
+      "capability_family": "report-identity",
+      "subject": "计算报告",
+      "state": "导出后复算",
+      "invariant": "输入身份、摘要与全量报告一致性同时成立",
+      "observable": "把历史运行约束接入下一份计划身份",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "stacktide/records/replay.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "replay"
+        ],
+        "files": [
+          "stacktide/records/replay.py"
+        ]
+      },
+      "extension_seam_id": "report-identity"
+    },
+    {
+      "id": "功能优化-graph-dependencies",
+      "task_type": "功能优化",
+      "capability_family": "graph-dependencies",
+      "subject": "计算图",
+      "state": "已通过验证",
+      "invariant": "任一必需上游成功前不可放置后继",
+      "observable": "对照重命名但拓扑有证据的任务",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "stacktide/model/graph.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "build_graph"
+        ],
+        "files": [
+          "stacktide/model/graph.py"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "功能优化-pool-eligibility",
+      "task_type": "功能优化",
+      "capability_family": "pool-eligibility",
+      "subject": "工作池",
+      "state": "请求放置",
+      "invariant": "同时满足计算槽和内存",
+      "observable": "比较新旧运行中无可用池的任务群",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "eligible"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "功能优化-window-normalization",
+      "task_type": "功能优化",
+      "capability_family": "window-normalization",
+      "subject": "维护窗",
+      "state": "规范化",
+      "invariant": "相邻窗口合并且端点语义一致",
+      "observable": "在等待明细中核对窗口边界的作用",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "parse_blackouts"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "export"
+      ]
+    },
+    {
+      "id": "功能优化-duration-range",
+      "task_type": "功能优化",
+      "capability_family": "duration-range",
+      "subject": "单任务速率",
+      "state": "算工量转时长",
+      "invariant": "分池向上取整",
+      "observable": "现有候选视图解释更快池跨过何种时点",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "duration"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "功能优化-remaining-rank",
+      "task_type": "功能优化",
+      "capability_family": "remaining-rank",
+      "subject": "依赖秩",
+      "state": "竞争同刻开工",
+      "invariant": "较长剩余链先获得容量",
+      "observable": "排程在有明确期限时考虑后继链占用",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "dependency_bound"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "功能优化-calendar-handoff",
+      "task_type": "功能优化",
+      "capability_family": "calendar-handoff",
+      "subject": "计算活动段",
+      "state": "同刻释放/接续",
+      "invariant": "同一槽可在端点交接",
+      "observable": "用时间段重算解释候选池正规约束",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "open_interval"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "功能优化-joint-capacity",
+      "task_type": "功能优化",
+      "capability_family": "joint-capacity",
+      "subject": "两维用量",
+      "state": "计算活动同时运行",
+      "invariant": "每个区间的两个独立合计均合法",
+      "observable": "改善分池放置时的两维空隙使用",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_profile"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "功能优化-ingress-serialization",
+      "task_type": "功能优化",
+      "capability_family": "ingress-serialization",
+      "subject": "入口预留",
+      "state": "远端发布后",
+      "invariant": "同一目标池上的搬运互斥",
+      "observable": "在候选排序中计入未放置后继的搬运风险",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "功能优化-local-publication",
+      "task_type": "功能优化",
+      "capability_family": "local-publication",
+      "subject": "输出发布",
+      "state": "上游成功结束",
+      "invariant": "同池和零尺寸不占通道",
+      "observable": "为重命名对照区分内容边与仅顺序边",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "功能优化-candidate-commit",
+      "task_type": "功能优化",
+      "capability_family": "candidate-commit",
+      "subject": "择局",
+      "state": "有多个候选",
+      "invariant": "落选的计算与搬运均不提交",
+      "observable": "为有余量的最早开工选择提供期限策略",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "功能优化-released-retry",
+      "task_type": "功能优化",
+      "capability_family": "released-retry",
+      "subject": "尝试",
+      "state": "收到失败结果",
+      "invariant": "退避后才再次参与择局",
+      "observable": "在运行对照中分开处理首次失败与末次完成变化",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "stacktide/engine/state.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "reserve"
+        ],
+        "files": [
+          "stacktide/engine/state.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "功能优化-blocked-successor",
+      "task_type": "功能优化",
+      "capability_family": "blocked-successor",
+      "subject": "终态",
+      "state": "失败或无可用池",
+      "invariant": "失败源没有输出、独立分支续跑",
+      "observable": "区分同名任务失败与上游变更造成的阻塞",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "功能优化-ordered-events",
+      "task_type": "功能优化",
+      "capability_family": "ordered-events",
+      "subject": "事件",
+      "state": "同刻完成与开工",
+      "invariant": "结果结束事件排在新开始前",
+      "observable": "给等待分析保留运行步序的可追溯边界",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/timeline.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_log"
+        ],
+        "files": [
+          "stacktide/views/timeline.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "功能优化-measured-wait",
+      "task_type": "功能优化",
+      "capability_family": "measured-wait",
+      "subject": "任务等待",
+      "state": "输入落地后",
+      "invariant": "显示门槛沿所选放置依次报告互不重叠的区间",
+      "observable": "定位解除一种约束后的推进机会",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/wait.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "waiting_chain"
+        ],
+        "files": [
+          "stacktide/views/wait.py"
+        ]
+      },
+      "workflow_ids": [
+        "wait"
+      ]
+    },
+    {
+      "id": "功能优化-report-identity",
+      "task_type": "功能优化",
+      "capability_family": "report-identity",
+      "subject": "计算报告",
+      "state": "导出后复算",
+      "invariant": "输入身份、摘要与全量报告一致性同时成立",
+      "observable": "让重命名对照仍来自经过验证的两份输入",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "stacktide/records/replay.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "replay"
+        ],
+        "files": [
+          "stacktide/records/replay.py"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "质量保障-graph-dependencies",
+      "task_type": "质量保障",
+      "capability_family": "graph-dependencies",
+      "subject": "计算图",
+      "state": "已通过验证",
+      "invariant": "任一必需上游成功前不可放置后继",
+      "observable": "独立验证：看见一个后继如何因多条入边等待",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "stacktide/model/graph.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "build_graph"
+        ],
+        "files": [
+          "stacktide/model/graph.py"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "质量保障-pool-eligibility",
+      "task_type": "质量保障",
+      "capability_family": "pool-eligibility",
+      "subject": "工作池",
+      "state": "请求放置",
+      "invariant": "同时满足计算槽和内存",
+      "observable": "独立验证：看见无可用池与特定池候选边界",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "eligible"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "质量保障-window-normalization",
+      "task_type": "质量保障",
+      "capability_family": "window-normalization",
+      "subject": "维护窗",
+      "state": "规范化",
+      "invariant": "相邻窗口合并且端点语义一致",
+      "observable": "独立验证：看见同一规范场景仅有一个身份",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "parse_blackouts"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "export"
+      ]
+    },
+    {
+      "id": "质量保障-duration-range",
+      "task_type": "质量保障",
+      "capability_family": "duration-range",
+      "subject": "单任务速率",
+      "state": "算工量转时长",
+      "invariant": "分池向上取整",
+      "observable": "独立验证：看见池切换后持续时间阶梯",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "duration"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "质量保障-remaining-rank",
+      "task_type": "质量保障",
+      "capability_family": "remaining-rank",
+      "subject": "依赖秩",
+      "state": "竞争同刻开工",
+      "invariant": "较长剩余链先获得容量",
+      "observable": "独立验证：看见两个可同时开工任务的顺序",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "dependency_bound"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "质量保障-calendar-handoff",
+      "task_type": "质量保障",
+      "capability_family": "calendar-handoff",
+      "subject": "计算活动段",
+      "state": "同刻释放/接续",
+      "invariant": "同一槽可在端点交接",
+      "observable": "独立验证：看见没有资源重叠的相邻计算段",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "open_interval"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "质量保障-joint-capacity",
+      "task_type": "质量保障",
+      "capability_family": "joint-capacity",
+      "subject": "两维用量",
+      "state": "计算活动同时运行",
+      "invariant": "每个区间的两个独立合计均合法",
+      "observable": "独立验证：看见仅内存用满时仍推迟新任务",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_profile"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "质量保障-ingress-serialization",
+      "task_type": "质量保障",
+      "capability_family": "ingress-serialization",
+      "subject": "入口预留",
+      "state": "远端发布后",
+      "invariant": "同一目标池上的搬运互斥",
+      "observable": "独立验证：看见预留导致另一物料到达变化",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "质量保障-local-publication",
+      "task_type": "质量保障",
+      "capability_family": "local-publication",
+      "subject": "输出发布",
+      "state": "上游成功结束",
+      "invariant": "同池和零尺寸不占通道",
+      "observable": "独立验证：看见仅依赖的边仍须等上游成功",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "质量保障-candidate-commit",
+      "task_type": "质量保障",
+      "capability_family": "candidate-commit",
+      "subject": "择局",
+      "state": "有多个候选",
+      "invariant": "落选的计算与搬运均不提交",
+      "observable": "独立验证：看见候选的更快结束和实际采用池分离",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "质量保障-released-retry",
+      "task_type": "质量保障",
+      "capability_family": "released-retry",
+      "subject": "尝试",
+      "state": "收到失败结果",
+      "invariant": "退避后才再次参与择局",
+      "observable": "独立验证：看见重试迁移到跨维护后的时点",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "stacktide/engine/state.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "reserve"
+        ],
+        "files": [
+          "stacktide/engine/state.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "质量保障-blocked-successor",
+      "task_type": "质量保障",
+      "capability_family": "blocked-successor",
+      "subject": "终态",
+      "state": "失败或无可用池",
+      "invariant": "失败源没有输出、独立分支续跑",
+      "observable": "独立验证：看见直接阻塞源和独立成功路径",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "质量保障-ordered-events",
+      "task_type": "质量保障",
+      "capability_family": "ordered-events",
+      "subject": "事件",
+      "state": "同刻完成与开工",
+      "invariant": "结果结束事件排在新开始前",
+      "observable": "独立验证：看见按模拟时钟回放而不是提交顺序",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/timeline.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_log"
+        ],
+        "files": [
+          "stacktide/views/timeline.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "质量保障-measured-wait",
+      "task_type": "质量保障",
+      "capability_family": "measured-wait",
+      "subject": "任务等待",
+      "state": "输入落地后",
+      "invariant": "显示门槛沿所选放置依次报告互不重叠的区间",
+      "observable": "独立验证：看见上游、搬运与计算约束在放置中的顺序",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/wait.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "waiting_chain"
+        ],
+        "files": [
+          "stacktide/views/wait.py"
+        ]
+      },
+      "workflow_ids": [
+        "wait"
+      ]
+    },
+    {
+      "id": "质量保障-report-identity",
+      "task_type": "质量保障",
+      "capability_family": "report-identity",
+      "subject": "计算报告",
+      "state": "导出后复算",
+      "invariant": "输入身份、摘要与全量报告一致性同时成立",
+      "observable": "独立验证：看见校验拒绝自洽但结果变动的报告",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "stacktide/records/replay.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "replay"
+        ],
+        "files": [
+          "stacktide/records/replay.py"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "技术讨论-graph-dependencies",
+      "task_type": "技术讨论",
+      "capability_family": "graph-dependencies",
+      "subject": "计算图",
+      "state": "已通过验证",
+      "invariant": "任一必需上游成功前不可放置后继",
+      "observable": "论证对外能承诺的边界：任一必需上游成功前不可放置后继",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "stacktide/model/graph.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "build_graph"
+        ],
+        "files": [
+          "stacktide/model/graph.py"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "技术讨论-pool-eligibility",
+      "task_type": "技术讨论",
+      "capability_family": "pool-eligibility",
+      "subject": "工作池",
+      "state": "请求放置",
+      "invariant": "同时满足计算槽和内存",
+      "observable": "论证对外能承诺的边界：同时满足计算槽和内存",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "eligible"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "技术讨论-window-normalization",
+      "task_type": "技术讨论",
+      "capability_family": "window-normalization",
+      "subject": "维护窗",
+      "state": "规范化",
+      "invariant": "相邻窗口合并且端点语义一致",
+      "observable": "论证对外能承诺的边界：相邻窗口合并且端点语义一致",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "parse_blackouts"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "export"
+      ]
+    },
+    {
+      "id": "技术讨论-duration-range",
+      "task_type": "技术讨论",
+      "capability_family": "duration-range",
+      "subject": "单任务速率",
+      "state": "算工量转时长",
+      "invariant": "分池向上取整",
+      "observable": "论证对外能承诺的边界：分池向上取整",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "duration"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "技术讨论-remaining-rank",
+      "task_type": "技术讨论",
+      "capability_family": "remaining-rank",
+      "subject": "依赖秩",
+      "state": "竞争同刻开工",
+      "invariant": "较长剩余链先获得容量",
+      "observable": "论证对外能承诺的边界：较长剩余链先获得容量",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "dependency_bound"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "技术讨论-calendar-handoff",
+      "task_type": "技术讨论",
+      "capability_family": "calendar-handoff",
+      "subject": "计算活动段",
+      "state": "同刻释放/接续",
+      "invariant": "同一槽可在端点交接",
+      "observable": "论证对外能承诺的边界：同一槽可在端点交接",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "open_interval"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "技术讨论-joint-capacity",
+      "task_type": "技术讨论",
+      "capability_family": "joint-capacity",
+      "subject": "两维用量",
+      "state": "计算活动同时运行",
+      "invariant": "每个区间的两个独立合计均合法",
+      "observable": "论证对外能承诺的边界：每个区间的两个独立合计均合法",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_profile"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "技术讨论-ingress-serialization",
+      "task_type": "技术讨论",
+      "capability_family": "ingress-serialization",
+      "subject": "入口预留",
+      "state": "远端发布后",
+      "invariant": "同一目标池上的搬运互斥",
+      "observable": "论证对外能承诺的边界：同一目标池上的搬运互斥",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "技术讨论-local-publication",
+      "task_type": "技术讨论",
+      "capability_family": "local-publication",
+      "subject": "输出发布",
+      "state": "上游成功结束",
+      "invariant": "同池和零尺寸不占通道",
+      "observable": "论证对外能承诺的边界：同池和零尺寸不占通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "技术讨论-candidate-commit",
+      "task_type": "技术讨论",
+      "capability_family": "candidate-commit",
+      "subject": "择局",
+      "state": "有多个候选",
+      "invariant": "落选的计算与搬运均不提交",
+      "observable": "论证对外能承诺的边界：落选的计算与搬运均不提交",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "技术讨论-released-retry",
+      "task_type": "技术讨论",
+      "capability_family": "released-retry",
+      "subject": "尝试",
+      "state": "收到失败结果",
+      "invariant": "退避后才再次参与择局",
+      "observable": "论证对外能承诺的边界：退避后才再次参与择局",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "stacktide/engine/state.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "reserve"
+        ],
+        "files": [
+          "stacktide/engine/state.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "技术讨论-blocked-successor",
+      "task_type": "技术讨论",
+      "capability_family": "blocked-successor",
+      "subject": "终态",
+      "state": "失败或无可用池",
+      "invariant": "失败源没有输出、独立分支续跑",
+      "observable": "论证对外能承诺的边界：失败源没有输出、独立分支续跑",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "技术讨论-ordered-events",
+      "task_type": "技术讨论",
+      "capability_family": "ordered-events",
+      "subject": "事件",
+      "state": "同刻完成与开工",
+      "invariant": "结果结束事件排在新开始前",
+      "observable": "论证对外能承诺的边界：结果结束事件排在新开始前",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/timeline.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_log"
+        ],
+        "files": [
+          "stacktide/views/timeline.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "技术讨论-measured-wait",
+      "task_type": "技术讨论",
+      "capability_family": "measured-wait",
+      "subject": "任务等待",
+      "state": "输入落地后",
+      "invariant": "显示门槛沿所选放置依次报告互不重叠的区间",
+      "observable": "论证对外能承诺的边界：显示门槛沿所选放置依次报告互不重叠的区间",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/wait.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "waiting_chain"
+        ],
+        "files": [
+          "stacktide/views/wait.py"
+        ]
+      },
+      "workflow_ids": [
+        "wait"
+      ]
+    },
+    {
+      "id": "技术讨论-report-identity",
+      "task_type": "技术讨论",
+      "capability_family": "report-identity",
+      "subject": "计算报告",
+      "state": "导出后复算",
+      "invariant": "输入身份、摘要与全量报告一致性同时成立",
+      "observable": "论证对外能承诺的边界：输入身份、摘要与全量报告一致性同时成立",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "stacktide/records/replay.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "replay"
+        ],
+        "files": [
+          "stacktide/records/replay.py"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-graph-dependencies",
+      "task_type": "问题排查与诊断",
+      "capability_family": "graph-dependencies",
+      "subject": "计算图",
+      "state": "已通过验证",
+      "invariant": "任一必需上游成功前不可放置后继",
+      "observable": "用真实执行区间核对：看见一个后继如何因多条入边等待",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "stacktide/model/graph.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "build_graph"
+        ],
+        "files": [
+          "stacktide/model/graph.py"
+        ]
+      },
+      "workflow_ids": [
+        "import"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-pool-eligibility",
+      "task_type": "问题排查与诊断",
+      "capability_family": "pool-eligibility",
+      "subject": "工作池",
+      "state": "请求放置",
+      "invariant": "同时满足计算槽和内存",
+      "observable": "用真实执行区间核对：看见无可用池与特定池候选边界",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "eligible"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-window-normalization",
+      "task_type": "问题排查与诊断",
+      "capability_family": "window-normalization",
+      "subject": "维护窗",
+      "state": "规范化",
+      "invariant": "相邻窗口合并且端点语义一致",
+      "observable": "用真实执行区间核对：看见同一规范场景仅有一个身份",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/model/pools.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "parse_blackouts"
+        ],
+        "files": [
+          "stacktide/model/pools.py"
+        ]
+      },
+      "workflow_ids": [
+        "export"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-duration-range",
+      "task_type": "问题排查与诊断",
+      "capability_family": "duration-range",
+      "subject": "单任务速率",
+      "state": "算工量转时长",
+      "invariant": "分池向上取整",
+      "observable": "用真实执行区间核对：看见池切换后持续时间阶梯",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "duration"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-remaining-rank",
+      "task_type": "问题排查与诊断",
+      "capability_family": "remaining-rank",
+      "subject": "依赖秩",
+      "state": "竞争同刻开工",
+      "invariant": "较长剩余链先获得容量",
+      "observable": "用真实执行区间核对：看见两个可同时开工任务的顺序",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "stacktide/engine/bounds.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "dependency_bound"
+        ],
+        "files": [
+          "stacktide/engine/bounds.py"
+        ]
+      },
+      "workflow_ids": [
+        "bound"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-calendar-handoff",
+      "task_type": "问题排查与诊断",
+      "capability_family": "calendar-handoff",
+      "subject": "计算活动段",
+      "state": "同刻释放/接续",
+      "invariant": "同一槽可在端点交接",
+      "observable": "用真实执行区间核对：看见没有资源重叠的相邻计算段",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "open_interval"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-joint-capacity",
+      "task_type": "问题排查与诊断",
+      "capability_family": "joint-capacity",
+      "subject": "两维用量",
+      "state": "计算活动同时运行",
+      "invariant": "每个区间的两个独立合计均合法",
+      "observable": "用真实执行区间核对：看见仅内存用满时仍推迟新任务",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/capacity.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_profile"
+        ],
+        "files": [
+          "stacktide/engine/capacity.py"
+        ]
+      },
+      "workflow_ids": [
+        "resources"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-ingress-serialization",
+      "task_type": "问题排查与诊断",
+      "capability_family": "ingress-serialization",
+      "subject": "入口预留",
+      "state": "远端发布后",
+      "invariant": "同一目标池上的搬运互斥",
+      "observable": "用真实执行区间核对：看见预留导致另一物料到达变化",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-local-publication",
+      "task_type": "问题排查与诊断",
+      "capability_family": "local-publication",
+      "subject": "输出发布",
+      "state": "上游成功结束",
+      "invariant": "同池和零尺寸不占通道",
+      "observable": "用真实执行区间核对：看见仅依赖的边仍须等上游成功",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "stacktide/engine/transfers.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "stage_inputs"
+        ],
+        "files": [
+          "stacktide/engine/transfers.py"
+        ]
+      },
+      "workflow_ids": [
+        "transfer"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-candidate-commit",
+      "task_type": "问题排查与诊断",
+      "capability_family": "candidate-commit",
+      "subject": "择局",
+      "state": "有多个候选",
+      "invariant": "落选的计算与搬运均不提交",
+      "observable": "用真实执行区间核对：看见候选的更快结束和实际采用池分离",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-released-retry",
+      "task_type": "问题排查与诊断",
+      "capability_family": "released-retry",
+      "subject": "尝试",
+      "state": "收到失败结果",
+      "invariant": "退避后才再次参与择局",
+      "observable": "用真实执行区间核对：看见重试迁移到跨维护后的时点",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "stacktide/engine/state.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "reserve"
+        ],
+        "files": [
+          "stacktide/engine/state.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-blocked-successor",
+      "task_type": "问题排查与诊断",
+      "capability_family": "blocked-successor",
+      "subject": "终态",
+      "state": "失败或无可用池",
+      "invariant": "失败源没有输出、独立分支续跑",
+      "observable": "用真实执行区间核对：看见直接阻塞源和独立成功路径",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "stacktide/engine/scheduler.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "run_schedule"
+        ],
+        "files": [
+          "stacktide/engine/scheduler.py"
+        ]
+      },
+      "workflow_ids": [
+        "retry"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-ordered-events",
+      "task_type": "问题排查与诊断",
+      "capability_family": "ordered-events",
+      "subject": "事件",
+      "state": "同刻完成与开工",
+      "invariant": "结果结束事件排在新开始前",
+      "observable": "用真实执行区间核对：看见按模拟时钟回放而不是提交顺序",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/timeline.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "event_log"
+        ],
+        "files": [
+          "stacktide/views/timeline.py"
+        ]
+      },
+      "workflow_ids": [
+        "plan"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-measured-wait",
+      "task_type": "问题排查与诊断",
+      "capability_family": "measured-wait",
+      "subject": "任务等待",
+      "state": "输入落地后",
+      "invariant": "显示门槛沿所选放置依次报告互不重叠的区间",
+      "observable": "用真实执行区间核对：看见上游、搬运与计算约束在放置中的顺序",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "stacktide/views/wait.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "waiting_chain"
+        ],
+        "files": [
+          "stacktide/views/wait.py"
+        ]
+      },
+      "workflow_ids": [
+        "wait"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-report-identity",
+      "task_type": "问题排查与诊断",
+      "capability_family": "report-identity",
+      "subject": "计算报告",
+      "state": "导出后复算",
+      "invariant": "输入身份、摘要与全量报告一致性同时成立",
+      "observable": "用真实执行区间核对：看见校验拒绝自洽但结果变动的报告",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "stacktide/records/replay.py"
+      ],
+      "existing_touch_points": {
+        "functions": [
+          "replay"
+        ],
+        "files": [
+          "stacktide/records/replay.py"
+        ]
+      },
+      "workflow_ids": [
+        "replay"
+      ]
+    }
+  ]
+}

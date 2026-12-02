@@ -1,0 +1,15 @@
+{
+  "name": "耗尽重试后的阻塞",
+  "deadline": 24,
+  "pools": [
+    {"id":"heath", "cpu":4, "memory":10, "rate":2, "bandwidth":4},
+    {"id":"brook", "cpu":2, "memory":8, "rate":4, "bandwidth":6}
+  ],
+  "steps": [
+    {"id":"drill", "work":6, "cpu":2, "memory":9, "pools":["heath"], "failures":2, "retries":1, "backoff":2},
+    {"id":"narrow", "work":6, "cpu":4, "memory":8, "pools":["brook"]},
+    {"id":"audit", "work":9, "cpu":1, "memory":1, "inputs":[{"source":"drill","size":1}]},
+    {"id":"catalog", "work":4, "cpu":2, "memory":8, "pools":["brook"], "inputs":[{"source":"narrow","size":0}]},
+    {"id":"count", "work":8, "cpu":2, "memory":2, "pools":["heath"], "release":3}
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "name": "栈汐 Stacktide",
+  "project_shape": "fullstack",
+  "description": "算力规划的批处理计算图排程服务",
+  "modules": [
+    {
+      "id": "document",
+      "responsibility": "解析及规范化场景",
+      "paths": [
+        "stacktide/model/document.py",
+        "stacktide/model/fields.py",
+        "stacktide/model/pools.py",
+        "stacktide/model/steps.py"
+      ],
+      "owned_facts": "池与任务的身份、半开维护窗",
+      "consumers": "graph、capacity、records"
+    },
+    {
+      "id": "graph",
+      "responsibility": "验证与排序依赖图",
+      "paths": [
+        "stacktide/model/graph.py"
+      ],
+      "owned_facts": "直接依赖、后继、确定性拓扑顺序",
+      "consumers": "bounds、scheduler"
+    },
+    {
+      "id": "bounds",
+      "responsibility": "求解放松的依赖下界",
+      "paths": [
+        "stacktide/engine/bounds.py"
+      ],
+      "owned_facts": "最短独立持续时间、路径和后继秩",
+      "consumers": "scheduler、observations"
+    },
+    {
+      "id": "capacity",
+      "responsibility": "管理计算池的双维可用区间",
+      "paths": [
+        "stacktide/engine/capacity.py"
+      ],
+      "owned_facts": "活动段与未来维护阻塞区间",
+      "consumers": "planner、transport、observations"
+    },
+    {
+      "id": "transport",
+      "responsibility": "计划输入物料到达",
+      "paths": [
+        "stacktide/engine/transfers.py"
+      ],
+      "owned_facts": "目标池单通道占用与数据就绪",
+      "consumers": "planner、observations"
+    },
+    {
+      "id": "planner",
+      "responsibility": "候选择局、预留、尝试与结果发布",
+      "paths": [
+        "stacktide/engine/candidates.py",
+        "stacktide/engine/scheduler.py",
+        "stacktide/engine/state.py"
+      ],
+      "owned_facts": "候选、尝试、终态与成功结果",
+      "consumers": "transport、observations、records"
+    },
+    {
+      "id": "observations",
+      "responsibility": "构造时间线和两个实算结果的观察视图",
+      "paths": [
+        "stacktide/views/timeline.py",
+        "stacktide/views/wait.py",
+        "stacktide/views/comparison.py",
+        "stacktide/views/summary.py"
+      ],
+      "owned_facts": "按模拟时间排序的可见结果与差异",
+      "consumers": "records、web"
+    },
+    {
+      "id": "records",
+      "responsibility": "内容身份、归档及复算",
+      "paths": [
+        "stacktide/records/identity.py",
+        "stacktide/records/report.py",
+        "stacktide/records/replay.py"
+      ],
+      "owned_facts": "输入身份、报告身份、格式及规则版本",
+      "consumers": "web、observations"
+    },
+    {
+      "id": "web",
+      "responsibility": "提供交互页面及 HTTP 请求",
+      "paths": [
+        "stacktide/web/routes.py",
+        "stacktide/web/server.py",
+        "stacktide/web/templates/workbench.html"
+      ],
+      "owned_facts": "请求分流及页面中选中的报告与基准",
+      "consumers": "算力规划工程师"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "import",
+      "name": "导入计算图",
+      "entry": "场景输入 → 执行试算",
+      "module_ids": [
+        "web",
+        "document",
+        "graph"
+      ],
+      "steps": [
+        "场景输入 → 执行试算",
+        "导入计算图并查看计算证据"
+      ],
+      "success": "稳定顺序、合法样例",
+      "failure": "依赖环给出字段提示",
+      "verification": "python3 -m examples.walkthrough import"
+    },
+    {
+      "id": "bound",
+      "name": "核对依赖下界",
+      "entry": "时间轴摘要和页脚",
+      "module_ids": [
+        "document",
+        "graph",
+        "bounds",
+        "observations"
+      ],
+      "steps": [
+        "时间轴摘要和页脚",
+        "核对依赖下界并查看计算证据"
+      ],
+      "success": "最快独立耗时、可达路径与下界",
+      "failure": "不具备可用池时全图下界不可用",
+      "verification": "python3 -m examples.walkthrough bound"
+    },
+    {
+      "id": "plan",
+      "name": "试算排程",
+      "entry": "执行试算 → 时间轴",
+      "module_ids": [
+        "capacity",
+        "graph",
+        "bounds",
+        "planner",
+        "records"
+      ],
+      "steps": [
+        "执行试算 → 时间轴",
+        "试算排程并查看计算证据"
+      ],
+      "success": "真实尝试不跨维护窗并说明是否按期",
+      "failure": "合法的排程可以错过期限",
+      "verification": "python3 -m examples.walkthrough plan"
+    },
+    {
+      "id": "transfer",
+      "name": "查阅跨池数据搬运",
+      "entry": "资源占用 → 入口预留表",
+      "module_ids": [
+        "transport",
+        "planner",
+        "observations",
+        "records"
+      ],
+      "steps": [
+        "资源占用 → 入口预留表",
+        "查阅跨池数据搬运并查看计算证据"
+      ],
+      "success": "显示源发布时刻、目标池串行预留与实际落地",
+      "failure": "同池或零搬运量不占入口",
+      "verification": "python3 -m examples.walkthrough transfer"
+    },
+    {
+      "id": "retry",
+      "name": "观察尝试重试与传播",
+      "entry": "任务与等待 → 尝试详情",
+      "module_ids": [
+        "graph",
+        "planner",
+        "capacity",
+        "observations"
+      ],
+      "steps": [
+        "任务与等待 → 尝试详情",
+        "观察尝试重试与传播并查看计算证据"
+      ],
+      "success": "失败占用资源，重试成功才发布",
+      "failure": "尝试耗尽和无可用池阻塞各自后继",
+      "verification": "python3 -m examples.walkthrough retry"
+    },
+    {
+      "id": "resources",
+      "name": "查看计算资源占用",
+      "entry": "资源占用 → 计算区间",
+      "module_ids": [
+        "capacity",
+        "planner",
+        "observations"
+      ],
+      "steps": [
+        "资源占用 → 计算区间",
+        "查看计算资源占用并查看计算证据"
+      ],
+      "success": "显示同刻释放与占用对应的二元使用量",
+      "failure": "容不下的二元请求被推迟或无可用池",
+      "verification": "python3 -m examples.walkthrough resources"
+    },
+    {
+      "id": "wait",
+      "name": "定位一个任务的等待",
+      "entry": "点击时间轴活动 → 任务与等待",
+      "module_ids": [
+        "capacity",
+        "transport",
+        "planner",
+        "observations"
+      ],
+      "steps": [
+        "点击时间轴活动 → 任务与等待",
+        "定位一个任务的等待并查看计算证据"
+      ],
+      "success": "选择的放置附带有序等待和候选证据",
+      "failure": "同时发生的约束按当前放置的等待门槛分段",
+      "verification": "python3 -m examples.walkthrough wait"
+    },
+    {
+      "id": "compare",
+      "name": "按任务对照两份计算结果",
+      "entry": "运行对照 → 设置基准 → 生成对照",
+      "module_ids": [
+        "records",
+        "observations",
+        "web"
+      ],
+      "steps": [
+        "运行对照 → 设置基准 → 生成对照",
+        "按任务对照两份计算结果并查看计算证据"
+      ],
+      "success": "识别按同名匹配的变化、新增、移除",
+      "failure": "拒绝不能复算的报告作为一方",
+      "verification": "python3 -m examples.walkthrough compare"
+    },
+    {
+      "id": "export",
+      "name": "导出可携带报告",
+      "entry": "导出报告",
+      "module_ids": [
+        "document",
+        "planner",
+        "records",
+        "web"
+      ],
+      "steps": [
+        "导出报告",
+        "规范化的输入、结果与内容身份一起导出"
+      ],
+      "success": "规范化的输入、结果与内容身份一起导出",
+      "failure": "不同内容不能使用相同的内部身份",
+      "verification": "python3 -m examples.walkthrough export"
+    },
+    {
+      "id": "replay",
+      "name": "复算收到的报告",
+      "entry": "复算报告",
+      "module_ids": [
+        "document",
+        "planner",
+        "records",
+        "web"
+      ],
+      "steps": [
+        "复算报告",
+        "相同规则和输入产出完全一致的报告"
+      ],
+      "success": "相同规则和输入产出完全一致的报告",
+      "failure": "篡改或无法复算的内容被拒绝",
+      "verification": "python3 -m examples.walkthrough replay"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "resource_lifecycle",
+      "error_propagation",
+      "versioning_audit",
+      "export_freeze",
+      "policy_rules",
+      "ranking_reorder",
+      "time_semantics",
+      "capacity",
+      "lineage",
+      "idempotency"
+    ]
+  }
+}
