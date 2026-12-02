@@ -8,3 +8,9 @@ export const waits = {
   cpu: '计算槽不足', memory: '内存不足', 'cpu-memory': '计算槽与内存均不足',
 }
 export const differences = {unchanged: '一致', changed: '已变化', removed: '已移除', added: '新增'}
+export const matchStatus = {
+  confirmed: '已确认', inferred: '推断对应', pending: '待确认', added: '新增', removed: '移除',
+}
+export const edgeKinds = {
+  kept: '保留', resized: '输入量变化', rewired: '改接', added: '新增边', removed: '移除边',
+}

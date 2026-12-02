@@ -10,7 +10,10 @@ const file = find('report-file')
 const panel = find('panel')
 const tabs = [...document.querySelectorAll('[data-view]')]
 const freeze = [editor, picker, find('reset'), find('run'), find('load-report')]
-let report, reference, delta, focused
+let report, reference, delta, graphData
+let graphConfirmations = []
+let compareMode = 'id'
+let focused
 let view = 'timeline'
 let busy = false
 
@@ -20,10 +23,17 @@ function notify(message, failed = false) {
   notice.dataset.error = failed
 }
 
+function maybeAutoGraph() {
+  if (view !== 'compare' || compareMode !== 'graph' || graphData || busy) return
+  if (!reference || reference.report_id === report.report_id) return
+  operation(runGraphMatch)
+}
+
 function setView(name) {
   view = name
   for (const tab of tabs) tab.setAttribute('aria-pressed', tab.dataset.view === name)
   render()
+  maybeAutoGraph()
 }
 
 function inspect(step) {
@@ -40,12 +50,19 @@ function render() {
     timeline: () => timeline(report, inspect),
     steps: () => stepsView(report, focused),
     pools: () => poolsView(report),
-    compare: () => comparison(report, reference, delta, busy, () => {
-      reference = report
-      delta = undefined
-      render()
-      notify('已固定对照基准。')
-    }, runComparison),
+    compare: () => comparison(report, reference, {
+      mode: compareMode,
+      busy,
+      delta,
+      graph: graphData,
+      confirmations: graphConfirmations,
+      onPin: pinReference,
+      onMode: setCompareMode,
+      onRunId: runComparison,
+      onRunGraph: () => operation(runGraphMatch),
+      onConfirm: confirmPair,
+      onUnconfirm: unconfirmPair,
+    }),
   }
   panel.replaceChildren(screens[view]())
 }
@@ -71,11 +88,28 @@ function install(result) {
   report = result
   focused = undefined
   delta = undefined
+  graphData = undefined
+  graphConfirmations = []
 }
 
 async function loadSample() {
   const example = await request(`examples/${picker.value}`)
   editor.value = JSON.stringify(example, null, 2)
+}
+
+function pinReference() {
+  reference = report
+  delta = undefined
+  graphData = undefined
+  graphConfirmations = []
+  render()
+  notify('已固定对照基准。')
+}
+
+function setCompareMode(mode) {
+  compareMode = mode
+  render()
+  maybeAutoGraph()
 }
 
 function runComparison() {
@@ -85,10 +119,36 @@ function runComparison() {
   })
 }
 
+async function runGraphMatch() {
+  graphData = await request('match', JSON.stringify({
+    left: reference, right: report, confirmations: graphConfirmations,
+  }))
+  notify(graphData.conflicts.length
+    ? `图对照已生成，发现 ${graphData.conflicts.length} 处确认冲突。`
+    : '计算图对照已生成。')
+}
+
+function confirmPair(left, right) {
+  graphConfirmations = [
+    ...graphConfirmations.filter(pair => pair.left !== left),
+    {left, right},
+  ]
+  operation(runGraphMatch)
+}
+
+function unconfirmPair(left) {
+  graphConfirmations = graphConfirmations.filter(pair => pair.left !== left)
+  operation(runGraphMatch)
+}
+
 find('run').addEventListener('click', () => operation(async () => {
   notify('正在试算…')
   install(await request('schedule', editor.value))
   notify('排程结果已更新。')
+  if (view === 'compare' && compareMode === 'graph' && reference
+      && reference.report_id !== report.report_id) {
+    await runGraphMatch()
+  }
 }))
 find('reset').addEventListener('click', () => operation(async () => { await loadSample(); notify('已恢复样例输入。') }))
 picker.addEventListener('change', () => operation(async () => { await loadSample(); notify('样例输入已载入。') }))
@@ -104,6 +164,10 @@ file.addEventListener('change', () => {
     editor.value = JSON.stringify(result.scenario, null, 2)
     install(result)
     notify('报告已按原输入完整复算。')
+    if (view === 'compare' && compareMode === 'graph' && reference
+        && reference.report_id !== report.report_id) {
+      await runGraphMatch()
+    }
   })
 })
 tabs.forEach(tab => tab.addEventListener('click', () => setView(tab.dataset.view)))
