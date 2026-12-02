@@ -1,6 +1,6 @@
 export const outcomes = {
   succeeded: '已完成', retry: '等待重试', failed: '尝试耗尽', blocked: '上游阻塞',
-  ineligible: '无可用池', start: '开始',
+  ineligible: '无可用池', short: '成功来源不足', start: '开始',
 }
 export const deadlines = {met: '满足期限', missed: '超过期限', incomplete: '未能完成'}
 export const waits = {

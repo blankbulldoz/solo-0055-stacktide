@@ -1,6 +1,7 @@
 from dataclasses import asdict
 
 from ..engine.capacity import event_profile
+from ..engine.state import transfer_dict
 
 
 def pool_lanes(scenario, state):
@@ -10,7 +11,7 @@ def pool_lanes(scenario, state):
         lanes.append({
             'pool': pool.id, 'cpu': pool.cpu, 'memory': pool.memory, 'blackouts': pool.blackouts,
             'compute': [asdict(row) for row in allocations],
-            'ingress': [asdict(row) for row in sorted(state.ingress[pool.id], key=lambda row: row.start)],
+            'ingress': [transfer_dict(row) for row in sorted(state.ingress[pool.id], key=lambda row: row.start)],
             'load': [{'from': lo, 'to': hi, 'cpu': cpu, 'memory': memory}
                      for lo, hi, cpu, memory in event_profile(allocations) if cpu or memory],
         })

@@ -12,6 +12,7 @@ class Transfer:
     ready: int
     start: int
     end: int
+    group: str = None
 
 
 @dataclass(frozen=True)

@@ -36,7 +36,8 @@ function laneTrack(lane, scale, deadline, inspect) {
   }
   const rows = Math.max(1, height.length)
   for (const move of lane.ingress) {
-    track.append(bar(move.start, move.end, scale, rows, 'transfer', `${move.source} → ${move.step}`, () => inspect(move.step)))
+    const label = move.group ? `${move.source} → ${move.step}（${move.group}）` : `${move.source} → ${move.step}`
+    track.append(bar(move.start, move.end, scale, rows, 'transfer', label, () => inspect(move.step)))
   }
   track.style.minHeight = `${23 * (rows + (lane.ingress.length ? 1 : 0)) + 6}px`
   const line = el('span', '', 'deadline-line')

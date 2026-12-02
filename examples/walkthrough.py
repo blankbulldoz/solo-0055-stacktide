@@ -109,9 +109,49 @@ def replay(client):
             'altered': rejected(client, 'replay', invalid)}
 
 
+def probe_earliest(client):
+    scenario = client.example('redundant-ingress')
+    result = client.call('probe', {'scenario': scenario, 'target': 'target', 'mode': 'earliest'})
+    earliest = result['plans'][0]
+    report = client.call('plan', {'scenario': scenario,
+                                  'selections': {'target': earliest['selections']}})
+    return {'combinations': result['combinations'], 'exhausted': result['exhausted'],
+            'earliest': {key: value for key, value in earliest.items() if key != 'report'},
+            'replayed_report_id': report['report_id'],
+            'replay_matches': report['report_id'] == earliest['report']['report_id'],
+            'base': result['base']}
+
+
+def probe_latest(client):
+    scenario = client.example('redundant-ingress')
+    loose = client.call('probe', {'scenario': scenario, 'target': 'target',
+                                  'mode': 'latest', 'by': 10})
+    tight = client.call('probe', {'scenario': scenario, 'target': 'target',
+                                  'mode': 'latest', 'by': 6})
+    return {'by_10_sparing': {key: value for key, value in loose['plans'][0].items() if key != 'report'},
+            'by_10_ranked': [{'selections': row['selections'], 'start': row['start'],
+                              'ingress_ticks': row['ingress']['ticks']} for row in loose['plans']],
+            'tight_infeasible': [{'selections': row['selections'], 'reason': row['reason'],
+                                  'first_start': row['evidence']['first_start'],
+                                  'waits': row['evidence']['waits']} for row in tight['infeasible']]}
+
+
+def probe_shortage(client):
+    scenario = client.example('group-shortage')
+    starved = client.call('probe', {'scenario': scenario, 'target': 'starved', 'mode': 'earliest'})
+    recover = client.call('probe', {'scenario': scenario, 'target': 'recover',
+                                    'mode': 'earliest', 'cap': 2})
+    return {'shortage': starved['shortage'], 'starved_status': starved['base']['status'],
+            'partial_failure_plans': len(recover['plans']),
+            'undecided': len(recover['undecided']), 'exhausted': recover['exhausted'],
+            'trials': recover['trials'], 'combinations': recover['combinations']}
+
+
 WORKFLOWS = {'import': import_graph, 'bound': bound, 'plan': plan, 'transfer': transfer,
              'retry': retries, 'resources': resources, 'wait': wait, 'compare': compare,
-             'export': export, 'replay': replay}
+             'export': export, 'replay': replay,
+             'probe-earliest': probe_earliest, 'probe-latest': probe_latest,
+             'probe-shortage': probe_shortage}
 
 
 def main():

@@ -1,6 +1,7 @@
 import {download, request} from './api.js'
 import {comparison} from './compare.js'
 import {headline, poolsView, stepsView} from './evidence.js'
+import {probeView} from './probe.js'
 import {timeline} from './timeline.js'
 
 const find = id => document.getElementById(id)
@@ -40,6 +41,7 @@ function render() {
     timeline: () => timeline(report, inspect),
     steps: () => stepsView(report, focused),
     pools: () => poolsView(report),
+    probe: () => probeView(report, installReport, () => busy),
     compare: () => comparison(report, reference, delta, busy, () => {
       reference = report
       delta = undefined
@@ -71,6 +73,13 @@ function install(result) {
   report = result
   focused = undefined
   delta = undefined
+}
+
+function installReport(result) {
+  install(result)
+  editor.value = JSON.stringify(result.scenario, null, 2)
+  render()
+  notify('已载入该择源方案的完整可复算报告。')
 }
 
 async function loadSample() {

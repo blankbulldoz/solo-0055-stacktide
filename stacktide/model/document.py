@@ -21,9 +21,18 @@ def parse_document(value):
     return Scenario(name.strip(), pools, steps, deadline), build_graph(steps)
 
 
+def step_document(step):
+    row = asdict(step)
+    if not row['groups']:
+        row.pop('groups')
+    return row
+
+
 def normalize(scenario):
     """The public identity uses sorted keys and already normalized model fields."""
-    return json.loads(json.dumps(asdict(scenario), ensure_ascii=False))
+    document = asdict(scenario)
+    document['steps'] = [step_document(step) for step in scenario.steps]
+    return json.loads(json.dumps(document, ensure_ascii=False))
 
 
 def decode(raw):

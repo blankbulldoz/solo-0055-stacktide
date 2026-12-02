@@ -1,0 +1,35 @@
+{
+  "name": "分片来源不足",
+  "deadline": 18,
+  "pools": [
+    {"id": "alpha", "cpu": 8, "memory": 16, "rate": 2, "bandwidth": 4},
+    {"id": "beta", "cpu": 8, "memory": 16, "rate": 4, "bandwidth": 4}
+  ],
+  "steps": [
+    {"id": "east-a", "work": 12, "cpu": 2, "memory": 4, "pools": ["beta"]},
+    {"id": "east-b", "work": 8, "cpu": 2, "memory": 4, "pools": ["beta"],
+     "failures": 1, "retries": 0},
+    {"id": "east-c", "work": 10, "cpu": 2, "memory": 4, "pools": ["beta"]},
+    {"id": "west-a", "work": 20, "cpu": 2, "memory": 4, "pools": ["alpha"],
+     "failures": 1, "retries": 0},
+    {"id": "west-b", "work": 18, "cpu": 2, "memory": 4, "pools": ["alpha"],
+     "failures": 1, "retries": 0},
+    {"id": "recover", "work": 8, "cpu": 2, "memory": 4, "pools": ["alpha"],
+      "groups": [
+        {"id": "g1", "need": 2, "sources": [
+          {"source": "east-a", "size": 6},
+          {"source": "east-b", "size": 6},
+          {"source": "east-c", "size": 6}
+        ]}
+      ]
+    },
+    {"id": "starved", "work": 6, "cpu": 2, "memory": 4, "pools": ["alpha"],
+      "groups": [
+        {"id": "g2", "need": 1, "sources": [
+          {"source": "west-a", "size": 6},
+          {"source": "west-b", "size": 6}
+        ]}
+      ]
+    }
+  ]
+}

@@ -18,6 +18,13 @@ class InputEdge:
 
 
 @dataclass(frozen=True)
+class InputGroup:
+    id: str
+    need: int
+    sources: tuple[InputEdge, ...]
+
+
+@dataclass(frozen=True)
 class Step:
     id: str
     work: int
@@ -29,6 +36,7 @@ class Step:
     failures: int
     retries: int
     backoff: int
+    groups: tuple[InputGroup, ...] = ()
 
 
 @dataclass(frozen=True)

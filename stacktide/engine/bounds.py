@@ -5,6 +5,16 @@ def duration(work, rate):
     return (work + rate - 1) // rate
 
 
+def relaxed_inputs(step, earliest):
+    """Relaxed predecessor set: every required edge plus the earliest feasible edge per group."""
+    for edge in step.inputs:
+        yield edge.source
+    for group in step.groups:
+        reachable = [edge.source for edge in group.sources if earliest[edge.source] is not None]
+        if reachable:
+            yield min(reachable, key=lambda source: (earliest[source], source))
+
+
 def dependency_bound(scenario, graph):
     """Relax shared capacity, transport, maintenance, and scripted failures."""
     shortest = {}
@@ -13,10 +23,11 @@ def dependency_bound(scenario, graph):
     for key in graph.order:
         step = graph.steps[key]
         shortest[key] = min((duration(step.work, pool.rate) for pool in eligible(scenario.pools, step)), default=None)
-        if shortest[key] is None or any(earliest[edge.source] is None for edge in step.inputs):
+        predecessors = tuple(relaxed_inputs(step, earliest))
+        if shortest[key] is None or any(earliest[pred] is None for pred in predecessors):
             earliest[key], source[key] = None, None
             continue
-        past = max(((earliest[edge.source], edge.source) for edge in step.inputs), default=(0, None))
+        past = max(((earliest[pred], pred) for pred in predecessors), default=(0, None))
         earliest[key] = max(step.release, past[0]) + shortest[key]
         source[key] = past[1] if past[0] > step.release else None
     target = max((value, key) for key, value in earliest.items() if value is not None) if any(

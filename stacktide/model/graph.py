@@ -11,15 +11,23 @@ class Graph:
     order: tuple[str, ...]
 
 
+def all_upstream(step):
+    yield from (edge.source for edge in step.inputs)
+    for group in step.groups:
+        yield from (edge.source for edge in group.sources)
+
+
 def build_graph(steps):
     lookup = {step.id: step for step in steps}
     children = {key: [] for key in lookup}
-    unresolved = {step.id: len(step.inputs) for step in steps}
+    unresolved = {}
     for step in steps:
-        for edge in step.inputs:
-            if edge.source not in lookup:
-                raise InputError(f'steps.{step.id}.inputs', f'上游任务 {edge.source} 未定义')
-            children[edge.source].append(step.id)
+        references = tuple(all_upstream(step))
+        unresolved[step.id] = len(set(references))
+        for source in set(references):
+            if source not in lookup:
+                raise InputError(f'steps.{step.id}.inputs', f'上游任务 {source} 未定义')
+            children[source].append(step.id)
     ready = [key for key, pending in unresolved.items() if pending == 0]
     heapify(ready)
     order = []
@@ -33,4 +41,4 @@ def build_graph(steps):
     if len(order) != len(steps):
         blocked = ', '.join(key for key, count in unresolved.items() if count)
         raise InputError('steps', f'依赖图中有环。无法完成排序的任务 {blocked}')
-    return Graph(lookup, {key: tuple(values) for key, values in children.items()}, tuple(order))
+    return Graph(lookup, {key: tuple(sorted(values)) for key, values in children.items()}, tuple(order))

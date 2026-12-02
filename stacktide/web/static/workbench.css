@@ -40,4 +40,11 @@ summary{cursor:pointer;font-weight:680}
 .detail-box{border:1px solid var(--line);border-radius:6px;margin-bottom:.55rem;padding:.66rem .75rem}
 .detail-box p{margin:.48rem 0;font-size:.79rem;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
 .detail-box[data-selected="true"]{border-color:var(--green);background:#f4f7eb}
+.probe-form{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap}
+.probe-form label{font-size:.74rem;color:var(--muted);font-weight:650;display:flex;flex-direction:column;gap:.25rem}
+.probe-form select,.probe-form input{width:auto;min-width:9rem}
+.probe-form button{padding:.55rem .8rem;background:var(--deep);border-color:var(--deep);color:#fff;border-radius:5px}
+.probe-form button:hover{color:var(--deep)}
+.probe-form input[type="number"]{max-width:8.5rem}
+#panel h4{margin:1rem 0 .45rem;color:var(--deep)}
 @media(max-width:760px){.shell{display:flex;flex-direction:column-reverse;align-items:stretch}.scenario-head{align-items:start}.metric{padding:.55rem .5rem}.metric strong{font-size:1.26rem}.metrics small{font-size:.66rem}.input-dock textarea{height:270px}.masthead{padding:.65rem .82rem}.quiet{padding:.45rem .5rem}}

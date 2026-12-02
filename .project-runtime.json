@@ -51,6 +51,18 @@
     {
       "workflow_id": "replay",
       "command": "python3 -m examples.walkthrough replay"
+    },
+    {
+      "workflow_id": "probe-earliest",
+      "command": "python3 -m examples.walkthrough probe-earliest"
+    },
+    {
+      "workflow_id": "probe-latest",
+      "command": "python3 -m examples.walkthrough probe-latest"
+    },
+    {
+      "workflow_id": "probe-shortage",
+      "command": "python3 -m examples.walkthrough probe-shortage"
     }
   ]
 }
