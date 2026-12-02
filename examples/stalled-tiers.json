@@ -1,0 +1,27 @@
+{
+  "name": "失败阻塞与下界超期",
+  "deadline": 6,
+  "pools": [
+    {"id": "heath", "cpu": 4, "memory": 10, "rate": 2, "bandwidth": 4},
+    {"id": "brook", "cpu": 4, "memory": 8, "rate": 4, "bandwidth": 6}
+  ],
+  "steps": [
+    {"id": "drill", "work": 10, "cpu": 2, "memory": 9, "pools": ["heath"],
+     "failures": 2, "retries": 1, "backoff": 2},
+    {"id": "audit", "work": 8, "cpu": 1, "memory": 1, "inputs": [{"source": "drill", "size": 0}]},
+    {"id": "count", "work": 6, "cpu": 2, "memory": 2, "pools": ["heath"], "release": 3}
+  ],
+  "tier_groups": [
+    {"id": "drill-load", "tiers": [
+      {"id": "low", "workloads": [{"step": "drill", "work": 10}]},
+      {"id": "mid", "workloads": [{"step": "drill", "work": 14}]},
+      {"id": "high", "workloads": [{"step": "drill", "work": 18}]}
+    ]},
+    {"id": "tail-joint", "tiers": [
+      {"id": "compact", "workloads": [{"step": "audit", "work": 8}, {"step": "count", "work": 6}]},
+      {"id": "roomy", "workloads": [{"step": "audit", "work": 12}, {"step": "count", "work": 10}]},
+      {"id": "surge", "workloads": [{"step": "audit", "work": 16}, {"step": "count", "work": 14}]}
+    ]}
+  ],
+  "budget": 4
+}

@@ -24,16 +24,19 @@
       <label for="example">内置样例</label><select id="example"></select>
       <label for="document">计算图与工作池</label>
       <textarea id="document" rows="18" spellcheck="false" wrap="off" aria-describedby="notice"></textarea>
-      <button id="run" class="run">执行试算 <span aria-hidden="true">→</span></button>
+      <div class="dock-actions">
+        <button id="run" class="run">执行试算 <span aria-hidden="true">→</span></button>
+        <button id="run-sweep" class="run sweep-run">工量档试算 <span aria-hidden="true">⇶</span></button>
+      </div>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
-      <details><summary>输入约定</summary><p>时间用整数刻度，资源和搬运量均为整数。工作量除以池速率后向上取整。维护窗形如 [14, 18)，结束刻度可以开工。依赖的搬运量设为 0 时只保留顺序约束。</p></details>
+      <details><summary>输入约定</summary><p>时间用整数刻度，资源和搬运量均为整数。工作量除以池速率后向上取整。维护窗形如 [14, 18)，结束刻度可以开工。依赖的搬运量设为 0 时只保留顺序约束。工量档试算额外读取 tier_groups 与 budget：每组给出若干离散档位，一个档位可同时设置多个任务的工量，各组取笛卡尔积；budget 是允许逐一实算的取值组数上限。</p></details>
     </aside>
     <section class="workspace" aria-labelledby="scenario-title">
       <div class="scenario-head"><div><div class="scope">批处理 · 单场景排程</div><h1 id="scenario-title">排程工作台</h1></div><span id="verdict" class="verdict"></span></div>
       <div id="metrics" class="metrics" aria-label="排程摘要"></div>
       <div class="sheet" id="observations">
         <nav class="tablist" aria-label="计算结果视图">
-          <button data-view="timeline" aria-pressed="true">时间轴</button><button data-view="steps" aria-pressed="false">任务与等待</button><button data-view="pools" aria-pressed="false">资源占用</button><button data-view="compare" aria-pressed="false">运行对照</button>
+          <button data-view="timeline" aria-pressed="true">时间轴</button><button data-view="steps" aria-pressed="false">任务与等待</button><button data-view="pools" aria-pressed="false">资源占用</button><button data-view="sweep" aria-pressed="false">工量档试算</button><button data-view="compare" aria-pressed="false">运行对照</button>
         </nav>
         <div id="panel" tabindex="-1"><p class="empty">正在读取内置样例…</p></div>
       </div>

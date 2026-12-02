@@ -51,6 +51,18 @@
     {
       "workflow_id": "replay",
       "command": "python3 -m examples.walkthrough replay"
+    },
+    {
+      "workflow_id": "sweep-window",
+      "command": "python3 -m examples.walkthrough sweep-window"
+    },
+    {
+      "workflow_id": "sweep-budget",
+      "command": "python3 -m examples.walkthrough sweep-budget"
+    },
+    {
+      "workflow_id": "sweep-recheck",
+      "command": "python3 -m examples.walkthrough sweep-recheck"
     }
   ]
 }

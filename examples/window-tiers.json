@@ -1,0 +1,21 @@
+{
+  "name": "维护窗换池的工量档",
+  "deadline": 40,
+  "pools": [
+    {"id": "fast", "cpu": 8, "memory": 16, "rate": 4, "bandwidth": 4, "blackouts": [[9, 12]]},
+    {"id": "slow", "cpu": 8, "memory": 16, "rate": 2, "bandwidth": 4}
+  ],
+  "steps": [
+    {"id": "crunch", "work": 28, "cpu": 4, "memory": 8, "pools": ["fast"]},
+    {"id": "follow", "work": 56, "cpu": 4, "memory": 8, "pools": ["fast", "slow"],
+     "inputs": [{"source": "crunch", "size": 0}]}
+  ],
+  "tier_groups": [
+    {"id": "crunch-load", "tiers": [
+      {"id": "light", "workloads": [{"step": "crunch", "work": 28}]},
+      {"id": "middle", "workloads": [{"step": "crunch", "work": 36}]},
+      {"id": "heavy", "workloads": [{"step": "crunch", "work": 40}]}
+    ]}
+  ],
+  "budget": 10
+}

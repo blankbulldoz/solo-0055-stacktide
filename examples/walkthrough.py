@@ -109,9 +109,59 @@ def replay(client):
             'altered': rejected(client, 'replay', invalid)}
 
 
+def sweep_window(client):
+    """Middle workload tier finishes latest because of the maintenance window."""
+    request_doc = client.call('sweep-examples/window-tiers')
+    result = client.call('sweep', request_doc)
+    return {
+        'coverage': result['coverage'],
+        'extremes': result['extremes'],
+        'rows': [{'signature': [item['tier'] for item in row['signature']],
+                  'finish': row['finish'], 'floor': row['dependency_floor'],
+                  'verdict': row['deadline_status']} for row in result['combinations']],
+        'claims': result['claims'],
+    }
+
+
+def sweep_budget(client):
+    """Budget stops full enumeration; the dependency floor still proves the range."""
+    request_doc = client.call('sweep-examples/stalled-tiers')
+    result = client.call('sweep', request_doc)
+    return {
+        'coverage': result['coverage'],
+        'budget': result['budget'], 'range_size': result['range_size'],
+        'scheduled': result['scheduled'],
+        'observed': result['observed'],
+        'floor': result['floor'],
+        'unscheduled_count': len(result['unscheduled']),
+        'unscheduled': result['unscheduled'],
+        'claims': result['claims'],
+    }
+
+
+def sweep_recheck(client):
+    """A swept combination is reproducible through the unchanged single schedule API."""
+    request_doc = client.call('sweep-examples/window-tiers')
+    result = client.call('sweep', request_doc)
+    target = next(row for row in result['combinations']
+                  if any(item['tier'] == 'middle' for item in row['signature']))
+    scenario = deepcopy(request_doc)
+    for change in target['workloads']:
+        step = next(item for item in scenario['steps'] if item['id'] == change['step'])
+        step['work'] = change['work']
+    for key in ('tier_groups', 'budget'):
+        scenario.pop(key, None)
+    single = client.call('schedule', scenario)
+    return {'swept_signature': target['signature'], 'swept_finish': target['finish'],
+            'single_finish': single['summary']['finish'],
+            'single_status': single['summary']['deadline_status']}
+
+
 WORKFLOWS = {'import': import_graph, 'bound': bound, 'plan': plan, 'transfer': transfer,
              'retry': retries, 'resources': resources, 'wait': wait, 'compare': compare,
-             'export': export, 'replay': replay}
+             'export': export, 'replay': replay,
+             'sweep-window': sweep_window, 'sweep-budget': sweep_budget,
+             'sweep-recheck': sweep_recheck}
 
 
 def main():

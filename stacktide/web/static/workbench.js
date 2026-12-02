@@ -1,6 +1,7 @@
 import {download, request} from './api.js'
 import {comparison} from './compare.js'
 import {headline, poolsView, stepsView} from './evidence.js'
+import {emptySweep, sweepView} from './sweep.js'
 import {timeline} from './timeline.js'
 
 const find = id => document.getElementById(id)
@@ -9,8 +10,8 @@ const picker = find('example')
 const file = find('report-file')
 const panel = find('panel')
 const tabs = [...document.querySelectorAll('[data-view]')]
-const freeze = [editor, picker, find('reset'), find('run'), find('load-report')]
-let report, reference, delta, focused
+const freeze = [editor, picker, find('reset'), find('run'), find('run-sweep'), find('load-report')]
+let report, reference, delta, focused, sweepResult
 let view = 'timeline'
 let busy = false
 
@@ -40,6 +41,7 @@ function render() {
     timeline: () => timeline(report, inspect),
     steps: () => stepsView(report, focused),
     pools: () => poolsView(report),
+    sweep: () => (sweepResult ? sweepView(sweepResult) : emptySweep()),
     compare: () => comparison(report, reference, delta, busy, () => {
       reference = report
       delta = undefined
@@ -78,6 +80,11 @@ async function loadSample() {
   editor.value = JSON.stringify(example, null, 2)
 }
 
+async function runSweep() {
+  sweepResult = await request('sweep', editor.value)
+  notify(`工量档试算完成：实算 ${sweepResult.scheduled}/${sweepResult.range_size} 组取值。`)
+}
+
 function runComparison() {
   operation(async () => {
     delta = await request('compare', JSON.stringify({left: reference, right: report}))
@@ -89,6 +96,11 @@ find('run').addEventListener('click', () => operation(async () => {
   notify('正在试算…')
   install(await request('schedule', editor.value))
   notify('排程结果已更新。')
+}))
+find('run-sweep').addEventListener('click', () => operation(async () => {
+  notify('正在按工量档逐组试算…')
+  await runSweep()
+  setView('sweep')
 }))
 find('reset').addEventListener('click', () => operation(async () => { await loadSample(); notify('已恢复样例输入。') }))
 picker.addEventListener('change', () => operation(async () => { await loadSample(); notify('样例输入已载入。') }))
