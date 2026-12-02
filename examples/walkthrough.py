@@ -90,6 +90,38 @@ def compare(client):
     return client.call('compare', {'left': original, 'right': client.call('schedule', edited)})
 
 
+def adjust(client):
+    def ask(key, query):
+        return client.call('adjust', {'report': client.schedule(key), 'query': query})
+
+    def brief(result):
+        options = []
+        for option in result['options']:
+            entry = {'kind': option['kind'], 'pool': option.get('pool'), 'feasible': option['feasible']}
+            if option['feasible']:
+                plan = option['plan']
+                entry.update({
+                    'target_slot': [plan['target']['start'], plan['target']['end']],
+                    'competitor_slot': [plan['competitor']['start'], plan['competitor']['end']],
+                    'competitor_end': [plan['deltas']['competitor_end_before'],
+                                       plan['deltas']['competitor_end_after']],
+                    'finish': [plan['deltas']['finish_before'], plan['deltas']['finish_after']],
+                    'competitor_slack': plan['deltas']['competitor_slack'],
+                    'added_transfers': plan['transfers']['added'],
+                    'ingress_ticks_delta': plan['transfers']['ticks_delta'],
+                })
+            else:
+                entry.update({'candidate': option.get('candidate'), 'blockers': option.get('blockers')})
+            options.append(entry)
+        return {'options': options, 'verdict': result['verdict']['summary']}
+
+    shift = brief(ask('adjust-shift', {'step': 'focus', 'attempt': 1, 'target_start': 2,
+                                       'competitor': {'step': 'churn', 'attempt': 1, 'latest_end': 10}}))
+    handoff = brief(ask('adjust-handoff', {'step': 'focus', 'attempt': 1, 'target_start': 2,
+                                           'competitor': {'step': 'churn', 'attempt': 1, 'latest_end': 12}}))
+    return {'stay_waits_move_adds_ingress': shift, 'gap_breaks_committed_handoff': handoff}
+
+
 def export(client):
     original = client.example()
     equivalent = deepcopy(original)
@@ -111,7 +143,7 @@ def replay(client):
 
 WORKFLOWS = {'import': import_graph, 'bound': bound, 'plan': plan, 'transfer': transfer,
              'retry': retries, 'resources': resources, 'wait': wait, 'compare': compare,
-             'export': export, 'replay': replay}
+             'adjust': adjust, 'export': export, 'replay': replay}
 
 
 def main():

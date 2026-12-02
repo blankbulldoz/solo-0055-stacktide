@@ -1,4 +1,5 @@
 import {download, request} from './api.js'
+import {adjustment} from './adjust.js'
 import {comparison} from './compare.js'
 import {headline, poolsView, stepsView} from './evidence.js'
 import {timeline} from './timeline.js'
@@ -10,7 +11,8 @@ const file = find('report-file')
 const panel = find('panel')
 const tabs = [...document.querySelectorAll('[data-view]')]
 const freeze = [editor, picker, find('reset'), find('run'), find('load-report')]
-let report, reference, delta, focused
+let report, reference, delta, focused, adjustResult
+let adjustDraft = {}
 let view = 'timeline'
 let busy = false
 
@@ -46,15 +48,32 @@ function render() {
       render()
       notify('已固定对照基准。')
     }, runComparison),
+    adjust: () => adjustment(report, adjustDraft, adjustResult, busy, {
+      changed: () => render(),
+      submit: runAdjustment,
+    }),
   }
   panel.replaceChildren(screens[view]())
+}
+
+function adjustQuery() {
+  return {
+    step: adjustDraft.step,
+    attempt: Number(adjustDraft.attempt),
+    target_start: Number(adjustDraft.target_start),
+    competitor: {
+      step: adjustDraft.c_step,
+      attempt: Number(adjustDraft.c_attempt),
+      latest_end: Number(adjustDraft.latest_end),
+    },
+  }
 }
 
 async function operation(action) {
   if (busy) return
   busy = true
   freeze.forEach(node => { node.disabled = true })
-  if (view === 'compare') render()
+  if (view === 'compare' || view === 'adjust') render()
   try {
     await action()
   } catch (error) {
@@ -71,6 +90,8 @@ function install(result) {
   report = result
   focused = undefined
   delta = undefined
+  adjustDraft = {}
+  adjustResult = undefined
 }
 
 async function loadSample() {
@@ -82,6 +103,13 @@ function runComparison() {
   operation(async () => {
     delta = await request('compare', JSON.stringify({left: reference, right: report}))
     notify('运行对照已生成。')
+  })
+}
+
+function runAdjustment() {
+  operation(async () => {
+    adjustResult = await request('adjust', JSON.stringify({report, query: adjustQuery()}))
+    notify('调整核对已生成。')
   })
 }
 

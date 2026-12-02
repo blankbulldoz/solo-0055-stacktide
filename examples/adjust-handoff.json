@@ -1,0 +1,14 @@
+{
+  "name": "空档与固定交接",
+  "deadline": 11,
+  "pools": [
+    {"id":"alpha", "cpu":4, "memory":16, "rate":2, "bandwidth":2},
+    {"id":"beta", "cpu":4, "memory":16, "rate":2, "bandwidth":2}
+  ],
+  "steps": [
+    {"id":"seed", "work":4, "cpu":1, "memory":1, "pools":["alpha"]},
+    {"id":"churn", "work":8, "cpu":4, "memory":8, "pools":["alpha","beta"], "inputs":[{"source":"seed","size":0}]},
+    {"id":"focus", "work":4, "cpu":4, "memory":8, "pools":["alpha"], "inputs":[{"source":"seed","size":0}]},
+    {"id":"relay", "work":4, "cpu":2, "memory":2, "pools":["beta"], "inputs":[{"source":"churn","size":6}]}
+  ]
+}

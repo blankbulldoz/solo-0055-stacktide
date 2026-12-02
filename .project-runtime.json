@@ -45,6 +45,10 @@
       "command": "python3 -m examples.walkthrough compare"
     },
     {
+      "workflow_id": "adjust",
+      "command": "python3 -m examples.walkthrough adjust"
+    },
+    {
       "workflow_id": "export",
       "command": "python3 -m examples.walkthrough export"
     },

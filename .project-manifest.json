@@ -241,6 +241,25 @@
       "verification": "python3 -m examples.walkthrough compare"
     },
     {
+      "id": "adjust",
+      "name": "核对一次提前开工的调整",
+      "entry": "调整核对 → 选择尝试与目标刻度 → 核对调整",
+      "module_ids": [
+        "capacity",
+        "transport",
+        "planner",
+        "records",
+        "web"
+      ],
+      "steps": [
+        "调整核对 → 选择尝试与目标刻度 → 核对调整",
+        "比较原池改时刻与转到合格池并查看计算证据"
+      ],
+      "success": "可行处理给出可复核时间、收尾变化与新增搬运",
+      "failure": "不可行的处理说明卡在哪个已承诺约束",
+      "verification": "python3 -m examples.walkthrough adjust"
+    },
+    {
       "id": "export",
       "name": "导出可携带报告",
       "entry": "导出报告",
