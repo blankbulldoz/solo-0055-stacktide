@@ -1,4 +1,4 @@
-from .fields import array, identifier, integer, object_fields, unique_ids
+from .fields import array, content_key, identifier, integer, object_fields, unique_ids
 from .types import InputEdge, Step
 
 
@@ -6,9 +6,11 @@ def parse_inputs(values, at):
     edges = []
     for i, raw in enumerate(array(values, at, 0, 12)):
         location = f'{at}[{i}]'
-        edge = object_fields(raw, location, ('source', 'size'))
+        edge = object_fields(raw, location, ('source', 'size'), ('key',))
+        key = edge.get('key')
         edges.append(InputEdge(identifier(edge['source'], f'{location}.source'),
-                               integer(edge['size'], f'{location}.size', 0, 2000)))
+                               integer(edge['size'], f'{location}.size', 0, 2000),
+                               None if key is None else content_key(key, f'{location}.key')))
     unique_ids((edge.source for edge in edges), at)
     return tuple(sorted(edges, key=lambda edge: edge.source))
 

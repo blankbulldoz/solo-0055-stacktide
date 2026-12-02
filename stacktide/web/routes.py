@@ -2,6 +2,7 @@ from pathlib import Path
 
 from ..model.document import decode
 from ..model.errors import InputError
+from ..records.plan import plan
 from ..records.replay import replay
 from ..records.report import calculate
 from ..views.comparison import compare_results
@@ -35,6 +36,8 @@ def post(path, raw):
     body = decode(raw)
     if path == PREFIX + 'api/schedule':
         return calculate(body)
+    if path == PREFIX + 'api/plan':
+        return plan(body)
     if path == PREFIX + 'api/replay':
         return replay(body)
     if path == PREFIX + 'api/compare':

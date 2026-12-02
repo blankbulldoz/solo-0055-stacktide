@@ -22,8 +22,17 @@ def parse_document(value):
 
 
 def normalize(scenario):
-    """The public identity uses sorted keys and already normalized model fields."""
-    return json.loads(json.dumps(asdict(scenario), ensure_ascii=False))
+    """The public identity uses sorted keys and already normalized model fields.
+
+    Anonymous input edges omit the optional content key so single-round
+    documents keep the identity they had before material reuse existed.
+    """
+    data = json.loads(json.dumps(asdict(scenario), ensure_ascii=False))
+    for step in data['steps']:
+        for edge in step['inputs']:
+            if edge['key'] is None:
+                del edge['key']
+    return data
 
 
 def decode(raw):

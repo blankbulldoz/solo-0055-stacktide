@@ -2,11 +2,14 @@
 import argparse
 import json
 from copy import deepcopy
+from pathlib import Path
 from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from stacktide.web.server import create_server
+
+EXAMPLES = Path(__file__).resolve().parent
 
 
 class Client:
@@ -109,9 +112,31 @@ def replay(client):
             'altered': rejected(client, 'replay', invalid)}
 
 
+def reuse(client):
+    """Two rounds: keep one copy within budget and reuse it in round two."""
+    bundle = json.loads((EXAMPLES / 'reuse-rounds.json').read_text(encoding='utf-8'))
+    first = client.call('schedule', bundle['round1'])
+    request = {'previous': first, 'scenario': bundle['round2'], 'budgets': bundle['budgets']}
+    planned = client.call('plan', request)
+    mismatched = deepcopy(bundle['round2'])
+    edge = next(step for step in mismatched['steps'] if step['id'] == 'press-large')['inputs'][0]
+    edge['size'] += 1
+    variant = client.call('plan', {**request, 'scenario': mismatched})
+    basin = next(pool for pool in variant['pools'] if pool['pool'] == 'basin')
+    return {'round1': {'report_id': first['report_id'], 'finish': first['summary']['finish']},
+            'selection': planned['selection'],
+            'savings': planned['savings'],
+            'cold_finish': planned['cold']['finish'],
+            'planned_finish': planned['planned']['finish'],
+            'trials': planned['search']['trials'],
+            'search_note': planned['search']['note'],
+            'pools': planned['pools'],
+            'size_mismatch_moves': basin['moves']}
+
+
 WORKFLOWS = {'import': import_graph, 'bound': bound, 'plan': plan, 'transfer': transfer,
              'retry': retries, 'resources': resources, 'wait': wait, 'compare': compare,
-             'export': export, 'replay': replay}
+             'export': export, 'replay': replay, 'reuse': reuse}
 
 
 def main():

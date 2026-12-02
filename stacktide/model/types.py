@@ -15,6 +15,7 @@ class Pool:
 class InputEdge:
     source: str
     size: int
+    key: str | None = None
 
 
 @dataclass(frozen=True)

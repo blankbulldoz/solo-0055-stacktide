@@ -5,8 +5,12 @@ from .state import ScheduleState
 POLICY = 'earliest-start/1'
 
 
-def run_schedule(scenario, graph):
-    """Construct a deterministic non-preemptive schedule, without wall-clock I/O."""
+def run_schedule(scenario, graph, resident=None):
+    """Construct a deterministic non-preemptive schedule, without wall-clock I/O.
+
+    `resident` optionally maps a pool id to the (content key, size) materials
+    kept from a previous round; the single-round policy is unchanged without it.
+    """
     bound = dependency_bound(scenario, graph)
     state = ScheduleState(scenario)
     waiting = {step.id: step.release for step in scenario.steps}
@@ -25,7 +29,7 @@ def run_schedule(scenario, graph):
             if any(source not in state.publications for source in upstream):
                 continue
             number = len(state.attempts[key]) + 1
-            placements = tuple(propose_placements(scenario, step, number, waiting[key], state))
+            placements = tuple(propose_placements(scenario, step, number, waiting[key], state, resident))
             if not placements:
                 state.block(key, 'ineligible', ())
                 waiting.pop(key)

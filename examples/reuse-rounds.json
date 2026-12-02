@@ -1,0 +1,33 @@
+{
+  "round1": {
+    "name": "第一轮 · 合金铸型",
+    "deadline": 100,
+    "pools": [
+      {"id":"forge", "cpu":8, "memory":32, "rate":4, "bandwidth":2},
+      {"id":"basin", "cpu":8, "memory":32, "rate":2, "bandwidth":1}
+    ],
+    "steps": [
+      {"id":"cast-common", "work":8, "cpu":2, "memory":4, "pools":["forge"]},
+      {"id":"cast-large", "work":8, "cpu":2, "memory":4, "pools":["forge"]},
+      {"id":"mold-large", "work":6, "cpu":2, "memory":4, "pools":["basin"], "inputs":[{"source":"cast-large","size":40,"key":"alloy-large"}]},
+      {"id":"mold-north", "work":6, "cpu":2, "memory":4, "pools":["basin"], "inputs":[{"source":"cast-common","size":24,"key":"alloy-common"}]},
+      {"id":"mold-south", "work":6, "cpu":2, "memory":4, "pools":["basin"], "inputs":[{"source":"cast-common","size":24,"key":"alloy-common"}]}
+    ]
+  },
+  "round2": {
+    "name": "第二轮 · 合金压制",
+    "deadline": 60,
+    "pools": [
+      {"id":"forge", "cpu":8, "memory":32, "rate":4, "bandwidth":2},
+      {"id":"basin", "cpu":8, "memory":32, "rate":2, "bandwidth":1}
+    ],
+    "steps": [
+      {"id":"forge-common", "work":8, "cpu":2, "memory":4, "pools":["forge"]},
+      {"id":"forge-large", "work":8, "cpu":2, "memory":4, "pools":["forge"]},
+      {"id":"press-large", "work":6, "cpu":2, "memory":4, "pools":["basin"], "inputs":[{"source":"forge-large","size":40,"key":"alloy-large"}]},
+      {"id":"press-north", "work":6, "cpu":2, "memory":4, "pools":["basin"], "inputs":[{"source":"forge-common","size":24,"key":"alloy-common"}]},
+      {"id":"press-south", "work":6, "cpu":2, "memory":4, "pools":["basin"], "inputs":[{"source":"forge-common","size":24,"key":"alloy-common"}]}
+    ]
+  },
+  "budgets": {"basin": 40, "forge": 0}
+}

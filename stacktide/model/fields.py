@@ -29,6 +29,13 @@ def identifier(value, location):
     return value
 
 
+def content_key(value, location):
+    if not isinstance(value, str) or not value or len(value) > 64 or value != value.strip() \
+            or not value.isprintable():
+        raise InputError(location, '物料内容键需要 1 到 64 个可见字符，首尾不留空白')
+    return value
+
+
 def array(value, location, low, high):
     if not isinstance(value, list) or not low <= len(value) <= high:
         raise InputError(location, f'需要包含 {low} 到 {high} 项的数组')
