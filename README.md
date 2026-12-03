@@ -26,3 +26,11 @@ python3 -m stacktide --port 8755
 ## 构建与工作流核验
 
 `python3 -m compileall -q stacktide examples` 编译本地源码。`python3 -m examples.walkthrough --help` 列出各个工作流。该入口短暂启动回环 HTTP 服务，输出真实请求的观察值，结束后关闭服务。例如 `python3 -m examples.walkthrough transfer` 查看入口预留表。自动化测试延后。
+
+## 交接推演：merge-window 期限（r009）
+
+`analysis/` 留存了针对 `examples/merge-window.json`（期限 29，原样例 finish=34 超期）的参数域推演与诊断：枚举 birch 带宽 4..12、维护结束刻度 14..18（14 为取消维护）、calibrate 退避 0..8 共 405 个场景，给出逐刻度最低带宽与退避、预先承诺 `(b=6,k=6)`（覆盖 e=14..17，均 finish=29）、原退避 2 不可保留、e=18 最早仅 30 的占用限制链，以及“带宽只提前落地 vs 延长退避反提早完工”的受控事件对照。入口与结论见 `analysis/HANDOFF.md`，复算：
+
+```bash
+python3 analysis/run_analysis.py && python3 analysis/make_contrasts.py && python3 analysis/model_check.py
+```

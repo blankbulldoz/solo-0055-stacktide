@@ -1,0 +1,500 @@
+{
+  "e_range": [
+    14,
+    15,
+    16,
+    17
+  ],
+  "all_common": [
+    {
+      "b": 6,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 29,
+          "status": "met"
+        },
+        "15": {
+          "finish": 29,
+          "status": "met"
+        },
+        "16": {
+          "finish": 29,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 6,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 29,
+          "status": "met"
+        },
+        "15": {
+          "finish": 29,
+          "status": "met"
+        },
+        "16": {
+          "finish": 29,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 6,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 29,
+          "status": "met"
+        },
+        "15": {
+          "finish": 29,
+          "status": "met"
+        },
+        "16": {
+          "finish": 29,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 7,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 29,
+          "status": "met"
+        },
+        "15": {
+          "finish": 29,
+          "status": "met"
+        },
+        "16": {
+          "finish": 29,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 7,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 29,
+          "status": "met"
+        },
+        "15": {
+          "finish": 29,
+          "status": "met"
+        },
+        "16": {
+          "finish": 29,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 7,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 29,
+          "status": "met"
+        },
+        "15": {
+          "finish": 29,
+          "status": "met"
+        },
+        "16": {
+          "finish": 29,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 8,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 8,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 8,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 28,
+          "status": "met"
+        },
+        "15": {
+          "finish": 28,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 9,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 9,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 9,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 28,
+          "status": "met"
+        },
+        "15": {
+          "finish": 28,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 10,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 10,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 10,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 28,
+          "status": "met"
+        },
+        "15": {
+          "finish": 28,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 11,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 11,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 11,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 28,
+          "status": "met"
+        },
+        "15": {
+          "finish": 28,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 12,
+      "k": 6,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 26,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 12,
+      "k": 7,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 27,
+          "status": "met"
+        },
+        "15": {
+          "finish": 27,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    },
+    {
+      "b": 12,
+      "k": 8,
+      "worst_finish": 29,
+      "per_e": {
+        "14": {
+          "finish": 28,
+          "status": "met"
+        },
+        "15": {
+          "finish": 28,
+          "status": "met"
+        },
+        "16": {
+          "finish": 28,
+          "status": "met"
+        },
+        "17": {
+          "finish": 29,
+          "status": "met"
+        }
+      }
+    }
+  ],
+  "min_bandwidth": 6,
+  "k_at_min_b": [
+    6,
+    7,
+    8
+  ],
+  "k2_works": []
+}

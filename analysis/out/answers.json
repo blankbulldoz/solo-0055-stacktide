@@ -1,0 +1,477 @@
+{
+  "deadline": 29,
+  "domains": {
+    "e_maintenance_end": [
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "e_precommit_known_range": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "birch_bandwidth": [
+      4,
+      12
+    ],
+    "calibrate_backoff": [
+      0,
+      8
+    ]
+  },
+  "commit_A_confirmed_window": {
+    "14": {
+      "min_bandwidth": 5,
+      "backoffs_at_min_bandwidth": [
+        0,
+        1
+      ],
+      "canonical_setting": {
+        "e": 14,
+        "b": 5,
+        "k": 0,
+        "finish": 29
+      },
+      "feasible": true,
+      "earliest_when_infeasible": null
+    },
+    "15": {
+      "min_bandwidth": 6,
+      "backoffs_at_min_bandwidth": [
+        6,
+        7,
+        8
+      ],
+      "canonical_setting": {
+        "e": 15,
+        "b": 6,
+        "k": 6,
+        "finish": 29
+      },
+      "feasible": true,
+      "earliest_when_infeasible": null
+    },
+    "16": {
+      "min_bandwidth": 6,
+      "backoffs_at_min_bandwidth": [
+        6,
+        7,
+        8
+      ],
+      "canonical_setting": {
+        "e": 16,
+        "b": 6,
+        "k": 6,
+        "finish": 29
+      },
+      "feasible": true,
+      "earliest_when_infeasible": null
+    },
+    "17": {
+      "min_bandwidth": 6,
+      "backoffs_at_min_bandwidth": [
+        6,
+        7,
+        8
+      ],
+      "canonical_setting": {
+        "e": 17,
+        "b": 6,
+        "k": 6,
+        "finish": 29
+      },
+      "feasible": true,
+      "earliest_when_infeasible": null
+    },
+    "18": {
+      "min_bandwidth": null,
+      "backoffs_at_min_bandwidth": [],
+      "canonical_setting": null,
+      "feasible": false,
+      "earliest_when_infeasible": {
+        "earliest_finish": 30,
+        "representative": {
+          "e": 18,
+          "b": 5,
+          "k": 7
+        },
+        "all_earliest_settings": [
+          {
+            "b": 5,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 5,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 6,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 6,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 7,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 7,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 8,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 8,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 9,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 9,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 10,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 10,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 11,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 11,
+            "k": 8,
+            "finish": 30
+          },
+          {
+            "b": 12,
+            "k": 7,
+            "finish": 30
+          },
+          {
+            "b": 12,
+            "k": 8,
+            "finish": 30
+          }
+        ]
+      }
+    }
+  },
+  "commit_B_precommit": {
+    "known_e_range": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "min_bandwidth": 6,
+    "backoffs_at_min_bandwidth": [
+      6,
+      7,
+      8
+    ],
+    "canonical": {
+      "b": 6,
+      "k": 6
+    },
+    "common_pair_count": 21,
+    "common_pairs": [
+      {
+        "b": 6,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 6,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 6,
+        "k": 8,
+        "worst_finish": 29
+      },
+      {
+        "b": 7,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 7,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 7,
+        "k": 8,
+        "worst_finish": 29
+      },
+      {
+        "b": 8,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 8,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 8,
+        "k": 8,
+        "worst_finish": 29
+      },
+      {
+        "b": 9,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 9,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 9,
+        "k": 8,
+        "worst_finish": 29
+      },
+      {
+        "b": 10,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 10,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 10,
+        "k": 8,
+        "worst_finish": 29
+      },
+      {
+        "b": 11,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 11,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 11,
+        "k": 8,
+        "worst_finish": 29
+      },
+      {
+        "b": 12,
+        "k": 6,
+        "worst_finish": 29
+      },
+      {
+        "b": 12,
+        "k": 7,
+        "worst_finish": 29
+      },
+      {
+        "b": 12,
+        "k": 8,
+        "worst_finish": 29
+      }
+    ]
+  },
+  "original_backoff_k2": {
+    "retainable_anywhere": false,
+    "retainable_in_precommit": false,
+    "per_e_best": {
+      "14": {
+        "min_finish": 30,
+        "b": 4,
+        "all_finishes_by_b": {
+          "4": 30,
+          "5": 30,
+          "6": 30,
+          "7": 30,
+          "8": 30,
+          "9": 30,
+          "10": 30,
+          "11": 30,
+          "12": 30
+        }
+      },
+      "15": {
+        "min_finish": 31,
+        "b": 4,
+        "all_finishes_by_b": {
+          "4": 31,
+          "5": 31,
+          "6": 31,
+          "7": 31,
+          "8": 31,
+          "9": 31,
+          "10": 31,
+          "11": 31,
+          "12": 31
+        }
+      },
+      "16": {
+        "min_finish": 32,
+        "b": 4,
+        "all_finishes_by_b": {
+          "4": 32,
+          "5": 32,
+          "6": 32,
+          "7": 32,
+          "8": 32,
+          "9": 32,
+          "10": 32,
+          "11": 32,
+          "12": 32
+        }
+      },
+      "17": {
+        "min_finish": 33,
+        "b": 4,
+        "all_finishes_by_b": {
+          "4": 33,
+          "5": 33,
+          "6": 33,
+          "7": 33,
+          "8": 33,
+          "9": 33,
+          "10": 33,
+          "11": 33,
+          "12": 33
+        }
+      },
+      "18": {
+        "min_finish": 34,
+        "b": 4,
+        "all_finishes_by_b": {
+          "4": 34,
+          "5": 34,
+          "6": 34,
+          "7": 34,
+          "8": 34,
+          "9": 34,
+          "10": 34,
+          "11": 34,
+          "12": 34
+        }
+      }
+    }
+  },
+  "diagnostic_contrasts": {
+    "C1_bandwidth_landing_only": {
+      "pair": [
+        "window_e18_best_b5_k7",
+        "contrast_c1_bw_b12_k7"
+      ],
+      "left_finish": 30,
+      "right_finish": 30,
+      "left_merge_data_ready": 18,
+      "right_merge_data_ready": 14,
+      "left_pack_start": 27,
+      "right_pack_start": 27
+    },
+    "C2_backoff_reorder": {
+      "pair": [
+        "contrast_c2_k2",
+        "contrast_c2_k5"
+      ],
+      "left_finish": 32,
+      "right_finish": 28,
+      "left_cal_retry": {
+        "pool": "birch",
+        "start": 16,
+        "end": 21,
+        "release": 14,
+        "wait": [
+          {
+            "reason": "maintenance",
+            "from": 14,
+            "to": 16,
+            "ticks": 2
+          }
+        ],
+        "constraints": [
+          [
+            "maintenance",
+            14,
+            16
+          ]
+        ]
+      },
+      "right_cal_retry": {
+        "pool": "birch",
+        "start": 20,
+        "end": 25,
+        "release": 17,
+        "wait": [
+          {
+            "reason": "cpu",
+            "from": 17,
+            "to": 20,
+            "ticks": 3
+          }
+        ],
+        "constraints": [
+          [
+            "cpu",
+            17,
+            20
+          ]
+        ]
+      },
+      "left_merge": {
+        "start": 21,
+        "end": 25,
+        "data_ready": 15
+      },
+      "right_merge": {
+        "start": 16,
+        "end": 20,
+        "data_ready": 15
+      },
+      "left_pack_start": 27,
+      "right_pack_start": 25
+    }
+  },
+  "artifacts": {
+    "sweep_csv": "analysis/out/sweep.csv",
+    "sweep_json": "analysis/out/sweep.json",
+    "tables": "analysis/out/table.md",
+    "event_contrast": "analysis/contrasts/event_contrast.md",
+    "frontier_trace": "analysis/contrasts/frontier_trace.json"
+  }
+}

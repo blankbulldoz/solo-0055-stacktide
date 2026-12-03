@@ -1,0 +1,845 @@
+{
+  "format": "stacktide/1",
+  "policy": "earliest-start/1",
+  "scenario": {
+    "name": "merge-window 变体 e14 b5 k1",
+    "pools": [
+      {
+        "id": "birch",
+        "cpu": 8,
+        "memory": 24,
+        "rate": 3,
+        "bandwidth": 5,
+        "blackouts": []
+      },
+      {
+        "id": "moss",
+        "cpu": 6,
+        "memory": 16,
+        "rate": 2,
+        "bandwidth": 5,
+        "blackouts": []
+      },
+      {
+        "id": "silt",
+        "cpu": 4,
+        "memory": 12,
+        "rate": 4,
+        "bandwidth": 3,
+        "blackouts": [
+          [
+            19,
+            23
+          ]
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": "calibrate",
+        "work": 15,
+        "cpu": 4,
+        "memory": 12,
+        "pools": [
+          "birch"
+        ],
+        "inputs": [],
+        "release": 7,
+        "failures": 1,
+        "retries": 1,
+        "backoff": 1
+      },
+      {
+        "id": "gather",
+        "work": 12,
+        "cpu": 5,
+        "memory": 6,
+        "pools": [
+          "birch"
+        ],
+        "inputs": [],
+        "release": 0,
+        "failures": 0,
+        "retries": 0,
+        "backoff": 0
+      },
+      {
+        "id": "merge",
+        "work": 12,
+        "cpu": 5,
+        "memory": 9,
+        "pools": [
+          "birch"
+        ],
+        "inputs": [
+          {
+            "source": "parcel-east",
+            "size": 8
+          },
+          {
+            "source": "parcel-west",
+            "size": 24
+          }
+        ],
+        "release": 0,
+        "failures": 0,
+        "retries": 0,
+        "backoff": 0
+      },
+      {
+        "id": "pack",
+        "work": 9,
+        "cpu": 3,
+        "memory": 8,
+        "pools": [
+          "moss",
+          "silt"
+        ],
+        "inputs": [
+          {
+            "source": "calibrate",
+            "size": 0
+          },
+          {
+            "source": "merge",
+            "size": 10
+          }
+        ],
+        "release": 0,
+        "failures": 0,
+        "retries": 0,
+        "backoff": 0
+      },
+      {
+        "id": "parcel-east",
+        "work": 14,
+        "cpu": 3,
+        "memory": 8,
+        "pools": [
+          "moss"
+        ],
+        "inputs": [
+          {
+            "source": "gather",
+            "size": 10
+          }
+        ],
+        "release": 0,
+        "failures": 0,
+        "retries": 0,
+        "backoff": 0
+      },
+      {
+        "id": "parcel-west",
+        "work": 16,
+        "cpu": 3,
+        "memory": 7,
+        "pools": [
+          "silt"
+        ],
+        "inputs": [
+          {
+            "source": "gather",
+            "size": 9
+          }
+        ],
+        "release": 0,
+        "failures": 0,
+        "retries": 0,
+        "backoff": 0
+      }
+    ],
+    "deadline": 29
+  },
+  "input_id": "8909c9abf9eff97af8c09188c30bb9eaf2637e5b9fefce84e79b2269cbd201b8",
+  "summary": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 29,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "met",
+    "moved": 61
+  },
+  "bound": {
+    "end": 18,
+    "path": [
+      "gather",
+      "parcel-east",
+      "merge",
+      "pack"
+    ],
+    "earliest": {
+      "calibrate": 12,
+      "gather": 4,
+      "parcel-east": 11,
+      "parcel-west": 8,
+      "merge": 15,
+      "pack": 18
+    },
+    "rank": {
+      "pack": 3,
+      "merge": 7,
+      "parcel-west": 11,
+      "parcel-east": 14,
+      "gather": 18,
+      "calibrate": 8
+    }
+  },
+  "lanes": [
+    {
+      "pool": "birch",
+      "cpu": 8,
+      "memory": 24,
+      "blackouts": [],
+      "compute": [
+        {
+          "step": "gather",
+          "attempt": 1,
+          "pool": "birch",
+          "start": 0,
+          "end": 4,
+          "cpu": 5,
+          "memory": 6,
+          "outcome": "succeeded"
+        },
+        {
+          "step": "calibrate",
+          "attempt": 1,
+          "pool": "birch",
+          "start": 7,
+          "end": 12,
+          "cpu": 4,
+          "memory": 12,
+          "outcome": "retry"
+        },
+        {
+          "step": "calibrate",
+          "attempt": 2,
+          "pool": "birch",
+          "start": 13,
+          "end": 18,
+          "cpu": 4,
+          "memory": 12,
+          "outcome": "succeeded"
+        },
+        {
+          "step": "merge",
+          "attempt": 1,
+          "pool": "birch",
+          "start": 18,
+          "end": 22,
+          "cpu": 5,
+          "memory": 9,
+          "outcome": "succeeded"
+        }
+      ],
+      "ingress": [
+        {
+          "step": "merge",
+          "attempt": 1,
+          "source": "parcel-west",
+          "origin": "silt",
+          "destination": "birch",
+          "size": 24,
+          "ready": 11,
+          "start": 11,
+          "end": 16
+        },
+        {
+          "step": "merge",
+          "attempt": 1,
+          "source": "parcel-east",
+          "origin": "moss",
+          "destination": "birch",
+          "size": 8,
+          "ready": 13,
+          "start": 16,
+          "end": 18
+        }
+      ],
+      "load": [
+        {
+          "from": 0,
+          "to": 4,
+          "cpu": 5,
+          "memory": 6
+        },
+        {
+          "from": 7,
+          "to": 12,
+          "cpu": 4,
+          "memory": 12
+        },
+        {
+          "from": 13,
+          "to": 18,
+          "cpu": 4,
+          "memory": 12
+        },
+        {
+          "from": 18,
+          "to": 22,
+          "cpu": 5,
+          "memory": 9
+        }
+      ]
+    },
+    {
+      "pool": "moss",
+      "cpu": 6,
+      "memory": 16,
+      "blackouts": [],
+      "compute": [
+        {
+          "step": "parcel-east",
+          "attempt": 1,
+          "pool": "moss",
+          "start": 6,
+          "end": 13,
+          "cpu": 3,
+          "memory": 8,
+          "outcome": "succeeded"
+        },
+        {
+          "step": "pack",
+          "attempt": 1,
+          "pool": "moss",
+          "start": 24,
+          "end": 29,
+          "cpu": 3,
+          "memory": 8,
+          "outcome": "succeeded"
+        }
+      ],
+      "ingress": [
+        {
+          "step": "parcel-east",
+          "attempt": 1,
+          "source": "gather",
+          "origin": "birch",
+          "destination": "moss",
+          "size": 10,
+          "ready": 4,
+          "start": 4,
+          "end": 6
+        },
+        {
+          "step": "pack",
+          "attempt": 1,
+          "source": "merge",
+          "origin": "birch",
+          "destination": "moss",
+          "size": 10,
+          "ready": 22,
+          "start": 22,
+          "end": 24
+        }
+      ],
+      "load": [
+        {
+          "from": 6,
+          "to": 13,
+          "cpu": 3,
+          "memory": 8
+        },
+        {
+          "from": 24,
+          "to": 29,
+          "cpu": 3,
+          "memory": 8
+        }
+      ]
+    },
+    {
+      "pool": "silt",
+      "cpu": 4,
+      "memory": 12,
+      "blackouts": [
+        [
+          19,
+          23
+        ]
+      ],
+      "compute": [
+        {
+          "step": "parcel-west",
+          "attempt": 1,
+          "pool": "silt",
+          "start": 7,
+          "end": 11,
+          "cpu": 3,
+          "memory": 7,
+          "outcome": "succeeded"
+        }
+      ],
+      "ingress": [
+        {
+          "step": "parcel-west",
+          "attempt": 1,
+          "source": "gather",
+          "origin": "birch",
+          "destination": "silt",
+          "size": 9,
+          "ready": 4,
+          "start": 4,
+          "end": 7
+        }
+      ],
+      "load": [
+        {
+          "from": 7,
+          "to": 11,
+          "cpu": 3,
+          "memory": 7
+        }
+      ]
+    }
+  ],
+  "steps": {
+    "calibrate": {
+      "status": "succeeded",
+      "causes": [],
+      "attempts": [
+        {
+          "step": "calibrate",
+          "attempt": 1,
+          "pool": "birch",
+          "start": 7,
+          "end": 12,
+          "cpu": 4,
+          "memory": 12,
+          "outcome": "retry",
+          "placement": {
+            "pool": "birch",
+            "start": 7,
+            "end": 12,
+            "release": 7,
+            "upstream": 0,
+            "data_ready": 0,
+            "transfers": [],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "birch",
+              "start": 7,
+              "end": 12,
+              "data_ready": 0
+            }
+          ],
+          "wait": []
+        },
+        {
+          "step": "calibrate",
+          "attempt": 2,
+          "pool": "birch",
+          "start": 13,
+          "end": 18,
+          "cpu": 4,
+          "memory": 12,
+          "outcome": "succeeded",
+          "placement": {
+            "pool": "birch",
+            "start": 13,
+            "end": 18,
+            "release": 13,
+            "upstream": 0,
+            "data_ready": 0,
+            "transfers": [],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "birch",
+              "start": 13,
+              "end": 18,
+              "data_ready": 0
+            }
+          ],
+          "wait": []
+        }
+      ]
+    },
+    "gather": {
+      "status": "succeeded",
+      "causes": [],
+      "attempts": [
+        {
+          "step": "gather",
+          "attempt": 1,
+          "pool": "birch",
+          "start": 0,
+          "end": 4,
+          "cpu": 5,
+          "memory": 6,
+          "outcome": "succeeded",
+          "placement": {
+            "pool": "birch",
+            "start": 0,
+            "end": 4,
+            "release": 0,
+            "upstream": 0,
+            "data_ready": 0,
+            "transfers": [],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "birch",
+              "start": 0,
+              "end": 4,
+              "data_ready": 0
+            }
+          ],
+          "wait": []
+        }
+      ]
+    },
+    "parcel-east": {
+      "status": "succeeded",
+      "causes": [],
+      "attempts": [
+        {
+          "step": "parcel-east",
+          "attempt": 1,
+          "pool": "moss",
+          "start": 6,
+          "end": 13,
+          "cpu": 3,
+          "memory": 8,
+          "outcome": "succeeded",
+          "placement": {
+            "pool": "moss",
+            "start": 6,
+            "end": 13,
+            "release": 0,
+            "upstream": 4,
+            "data_ready": 6,
+            "transfers": [
+              {
+                "step": "parcel-east",
+                "attempt": 1,
+                "source": "gather",
+                "origin": "birch",
+                "destination": "moss",
+                "size": 10,
+                "ready": 4,
+                "start": 4,
+                "end": 6
+              }
+            ],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "moss",
+              "start": 6,
+              "end": 13,
+              "data_ready": 6
+            }
+          ],
+          "wait": [
+            {
+              "reason": "upstream",
+              "from": 0,
+              "to": 4,
+              "ticks": 4
+            },
+            {
+              "reason": "transport",
+              "from": 4,
+              "to": 6,
+              "ticks": 2
+            }
+          ]
+        }
+      ]
+    },
+    "parcel-west": {
+      "status": "succeeded",
+      "causes": [],
+      "attempts": [
+        {
+          "step": "parcel-west",
+          "attempt": 1,
+          "pool": "silt",
+          "start": 7,
+          "end": 11,
+          "cpu": 3,
+          "memory": 7,
+          "outcome": "succeeded",
+          "placement": {
+            "pool": "silt",
+            "start": 7,
+            "end": 11,
+            "release": 0,
+            "upstream": 4,
+            "data_ready": 7,
+            "transfers": [
+              {
+                "step": "parcel-west",
+                "attempt": 1,
+                "source": "gather",
+                "origin": "birch",
+                "destination": "silt",
+                "size": 9,
+                "ready": 4,
+                "start": 4,
+                "end": 7
+              }
+            ],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "silt",
+              "start": 7,
+              "end": 11,
+              "data_ready": 7
+            }
+          ],
+          "wait": [
+            {
+              "reason": "upstream",
+              "from": 0,
+              "to": 4,
+              "ticks": 4
+            },
+            {
+              "reason": "transport",
+              "from": 4,
+              "to": 7,
+              "ticks": 3
+            }
+          ]
+        }
+      ]
+    },
+    "merge": {
+      "status": "succeeded",
+      "causes": [],
+      "attempts": [
+        {
+          "step": "merge",
+          "attempt": 1,
+          "pool": "birch",
+          "start": 18,
+          "end": 22,
+          "cpu": 5,
+          "memory": 9,
+          "outcome": "succeeded",
+          "placement": {
+            "pool": "birch",
+            "start": 18,
+            "end": 22,
+            "release": 0,
+            "upstream": 13,
+            "data_ready": 18,
+            "transfers": [
+              {
+                "step": "merge",
+                "attempt": 1,
+                "source": "parcel-west",
+                "origin": "silt",
+                "destination": "birch",
+                "size": 24,
+                "ready": 11,
+                "start": 11,
+                "end": 16
+              },
+              {
+                "step": "merge",
+                "attempt": 1,
+                "source": "parcel-east",
+                "origin": "moss",
+                "destination": "birch",
+                "size": 8,
+                "ready": 13,
+                "start": 16,
+                "end": 18
+              }
+            ],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "birch",
+              "start": 18,
+              "end": 22,
+              "data_ready": 18
+            }
+          ],
+          "wait": [
+            {
+              "reason": "upstream",
+              "from": 0,
+              "to": 13,
+              "ticks": 13
+            },
+            {
+              "reason": "transport",
+              "from": 13,
+              "to": 18,
+              "ticks": 5
+            }
+          ]
+        }
+      ]
+    },
+    "pack": {
+      "status": "succeeded",
+      "causes": [],
+      "attempts": [
+        {
+          "step": "pack",
+          "attempt": 1,
+          "pool": "moss",
+          "start": 24,
+          "end": 29,
+          "cpu": 3,
+          "memory": 8,
+          "outcome": "succeeded",
+          "placement": {
+            "pool": "moss",
+            "start": 24,
+            "end": 29,
+            "release": 0,
+            "upstream": 22,
+            "data_ready": 24,
+            "transfers": [
+              {
+                "step": "pack",
+                "attempt": 1,
+                "source": "merge",
+                "origin": "birch",
+                "destination": "moss",
+                "size": 10,
+                "ready": 22,
+                "start": 22,
+                "end": 24
+              }
+            ],
+            "constraints": []
+          },
+          "candidates": [
+            {
+              "pool": "moss",
+              "start": 24,
+              "end": 29,
+              "data_ready": 24
+            },
+            {
+              "pool": "silt",
+              "start": 26,
+              "end": 29,
+              "data_ready": 26
+            }
+          ],
+          "wait": [
+            {
+              "reason": "upstream",
+              "from": 0,
+              "to": 22,
+              "ticks": 22
+            },
+            {
+              "reason": "transport",
+              "from": 22,
+              "to": 24,
+              "ticks": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "at": 0,
+      "event": "start",
+      "step": "gather",
+      "attempt": 1
+    },
+    {
+      "at": 4,
+      "event": "succeeded",
+      "step": "gather",
+      "attempt": 1
+    },
+    {
+      "at": 6,
+      "event": "start",
+      "step": "parcel-east",
+      "attempt": 1
+    },
+    {
+      "at": 7,
+      "event": "start",
+      "step": "calibrate",
+      "attempt": 1
+    },
+    {
+      "at": 7,
+      "event": "start",
+      "step": "parcel-west",
+      "attempt": 1
+    },
+    {
+      "at": 11,
+      "event": "succeeded",
+      "step": "parcel-west",
+      "attempt": 1
+    },
+    {
+      "at": 12,
+      "event": "retry",
+      "step": "calibrate",
+      "attempt": 1
+    },
+    {
+      "at": 13,
+      "event": "succeeded",
+      "step": "parcel-east",
+      "attempt": 1
+    },
+    {
+      "at": 13,
+      "event": "start",
+      "step": "calibrate",
+      "attempt": 2
+    },
+    {
+      "at": 18,
+      "event": "succeeded",
+      "step": "calibrate",
+      "attempt": 2
+    },
+    {
+      "at": 18,
+      "event": "start",
+      "step": "merge",
+      "attempt": 1
+    },
+    {
+      "at": 22,
+      "event": "succeeded",
+      "step": "merge",
+      "attempt": 1
+    },
+    {
+      "at": 24,
+      "event": "start",
+      "step": "pack",
+      "attempt": 1
+    },
+    {
+      "at": 29,
+      "event": "succeeded",
+      "step": "pack",
+      "attempt": 1
+    }
+  ],
+  "report_id": "87c91b3d87e004fb8d1ee38decae8b5ac8658316d81e47dedf219ada58546461"
+}

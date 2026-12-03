@@ -1,0 +1,79 @@
+{
+  "left": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 33,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "missed",
+    "moved": 61
+  },
+  "right": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 29,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "met",
+    "moved": 61
+  },
+  "finish_delta": -4,
+  "steps": [
+    {
+      "step": "calibrate",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 22,
+      "after_finish": 26
+    },
+    {
+      "step": "gather",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 4,
+      "after_finish": 4
+    },
+    {
+      "step": "merge",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 26,
+      "after_finish": 21
+    },
+    {
+      "step": "pack",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 33,
+      "after_finish": 29
+    },
+    {
+      "step": "parcel-east",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 13,
+      "after_finish": 13
+    },
+    {
+      "step": "parcel-west",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 11,
+      "after_finish": 11
+    }
+  ],
+  "pair": {
+    "left_slug": "trap_k2_e17_b6",
+    "right_slug": "window_e17_b6_k6",
+    "name": "C3 原退避 2 与预承诺设置",
+    "note": "e=17、b=6 不变，k=2→6 把 finish 33→29；k=2 时 cal 重试被 [14,17) 钉在 17 并在并列中先占，merge 被挤到 [22,26)，pack 尾链延到 33。"
+  }
+}

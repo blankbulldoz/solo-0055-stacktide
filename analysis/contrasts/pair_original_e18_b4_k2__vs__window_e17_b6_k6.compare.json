@@ -1,0 +1,79 @@
+{
+  "left": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 34,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "missed",
+    "moved": 61
+  },
+  "right": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 29,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "met",
+    "moved": 61
+  },
+  "finish_delta": -5,
+  "steps": [
+    {
+      "step": "calibrate",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 23,
+      "after_finish": 26
+    },
+    {
+      "step": "gather",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 4,
+      "after_finish": 4
+    },
+    {
+      "step": "merge",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 27,
+      "after_finish": 21
+    },
+    {
+      "step": "pack",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 34,
+      "after_finish": 29
+    },
+    {
+      "step": "parcel-east",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 13,
+      "after_finish": 13
+    },
+    {
+      "step": "parcel-west",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 11,
+      "after_finish": 11
+    }
+  ],
+  "pair": {
+    "left_slug": "original_e18_b4_k2",
+    "right_slug": "window_e17_b6_k6",
+    "name": "C4 原样例 vs 推荐承诺（三参数同改的端到端对照）",
+    "note": "原样 (18,4,2) finish=34 超期 5；推荐承诺 (17,6,6) finish=29 刚好达标。本对照含三个变量，机理拆分见 C1/C2 受控对照。"
+  }
+}

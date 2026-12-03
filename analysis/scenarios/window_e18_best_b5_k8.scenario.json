@@ -1,0 +1,132 @@
+{
+  "name": "merge-window 变体 e18 b5 k8",
+  "deadline": 29,
+  "pools": [
+    {
+      "id": "birch",
+      "cpu": 8,
+      "memory": 24,
+      "rate": 3,
+      "bandwidth": 5,
+      "blackouts": [
+        [
+          14,
+          18
+        ]
+      ]
+    },
+    {
+      "id": "moss",
+      "cpu": 6,
+      "memory": 16,
+      "rate": 2,
+      "bandwidth": 5
+    },
+    {
+      "id": "silt",
+      "cpu": 4,
+      "memory": 12,
+      "rate": 4,
+      "bandwidth": 3,
+      "blackouts": [
+        [
+          19,
+          23
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "gather",
+      "work": 12,
+      "cpu": 5,
+      "memory": 6,
+      "pools": [
+        "birch"
+      ]
+    },
+    {
+      "id": "parcel-east",
+      "work": 14,
+      "cpu": 3,
+      "memory": 8,
+      "pools": [
+        "moss"
+      ],
+      "inputs": [
+        {
+          "source": "gather",
+          "size": 10
+        }
+      ]
+    },
+    {
+      "id": "parcel-west",
+      "work": 16,
+      "cpu": 3,
+      "memory": 7,
+      "pools": [
+        "silt"
+      ],
+      "inputs": [
+        {
+          "source": "gather",
+          "size": 9
+        }
+      ]
+    },
+    {
+      "id": "calibrate",
+      "work": 15,
+      "cpu": 4,
+      "memory": 12,
+      "pools": [
+        "birch"
+      ],
+      "release": 7,
+      "failures": 1,
+      "retries": 1,
+      "backoff": 8
+    },
+    {
+      "id": "merge",
+      "work": 12,
+      "cpu": 5,
+      "memory": 9,
+      "pools": [
+        "birch"
+      ],
+      "inputs": [
+        {
+          "source": "parcel-east",
+          "size": 8
+        },
+        {
+          "source": "parcel-west",
+          "size": 24
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "work": 9,
+      "cpu": 3,
+      "memory": 8,
+      "pools": [
+        "moss",
+        "silt"
+      ],
+      "inputs": [
+        {
+          "source": "merge",
+          "size": 10
+        },
+        {
+          "source": "calibrate",
+          "size": 0
+        }
+      ]
+    }
+  ]
+}

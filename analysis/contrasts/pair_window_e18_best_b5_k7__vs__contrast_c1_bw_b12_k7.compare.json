@@ -1,0 +1,79 @@
+{
+  "left": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 30,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "missed",
+    "moved": 61
+  },
+  "right": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 30,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "missed",
+    "moved": 61
+  },
+  "finish_delta": 0,
+  "steps": [
+    {
+      "step": "calibrate",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 27,
+      "after_finish": 27
+    },
+    {
+      "step": "gather",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 4,
+      "after_finish": 4
+    },
+    {
+      "step": "merge",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 22,
+      "after_finish": 22
+    },
+    {
+      "step": "pack",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 30,
+      "after_finish": 30
+    },
+    {
+      "step": "parcel-east",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 13,
+      "after_finish": 13
+    },
+    {
+      "step": "parcel-west",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 11,
+      "after_finish": 11
+    }
+  ],
+  "pair": {
+    "left_slug": "window_e18_best_b5_k7",
+    "right_slug": "contrast_c1_bw_b12_k7",
+    "name": "C1 带宽只提前落地",
+    "note": "固定 e=18、k=7；b 5→12 使 merge 入料落地 18→14，但维护窗 [14,18) 把 merge 开工钉在 18，cal-retry→pack 整条下游不变，pack 开工均为 27、完工均为 30。"
+  }
+}

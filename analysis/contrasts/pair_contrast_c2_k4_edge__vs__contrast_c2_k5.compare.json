@@ -1,0 +1,79 @@
+{
+  "left": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 32,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "missed",
+    "moved": 61
+  },
+  "right": {
+    "steps": 6,
+    "completed": 6,
+    "attempts": 7,
+    "finish": 28,
+    "dependency_floor": 18,
+    "deadline": 29,
+    "deadline_status": "met",
+    "moved": 61
+  },
+  "finish_delta": -4,
+  "steps": [
+    {
+      "step": "calibrate",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 21,
+      "after_finish": 25
+    },
+    {
+      "step": "gather",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 4,
+      "after_finish": 4
+    },
+    {
+      "step": "merge",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 25,
+      "after_finish": 20
+    },
+    {
+      "step": "pack",
+      "kind": "changed",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 32,
+      "after_finish": 28
+    },
+    {
+      "step": "parcel-east",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 13,
+      "after_finish": 13
+    },
+    {
+      "step": "parcel-west",
+      "kind": "unchanged",
+      "before": "succeeded",
+      "after": "succeeded",
+      "before_finish": 11,
+      "after_finish": 11
+    }
+  ],
+  "pair": {
+    "left_slug": "contrast_c2_k4_edge",
+    "right_slug": "contrast_c2_k5",
+    "name": "C2b 翻转阈值定位",
+    "note": "k=4 时 cal 释放 16 仍与维护端 e=16 重合，提案起点 16 与 merge 并列，秩规则仍判 cal；k=5（释放 17>e=16）是首个翻转点。"
+  }
+}

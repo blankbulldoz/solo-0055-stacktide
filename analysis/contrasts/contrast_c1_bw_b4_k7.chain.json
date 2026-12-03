@@ -1,0 +1,194 @@
+{
+  "slug": "contrast_c1_bw_b4_k7",
+  "title": "C1 对照下限：b=4 时落地跨过维护端，竞争翻转，finish=35",
+  "e": 18,
+  "b": 4,
+  "k": 7,
+  "flat": {
+    "finish": 35,
+    "status": "missed",
+    "completed": 6,
+    "deadline": 29,
+    "cal_fail": {
+      "start": 7,
+      "end": 12,
+      "outcome": "retry"
+    },
+    "cal_retry": {
+      "pool": "birch",
+      "start": 19,
+      "end": 24,
+      "release": 19,
+      "wait": [],
+      "constraints": []
+    },
+    "merge": {
+      "pool": "birch",
+      "start": 24,
+      "end": 28,
+      "data_ready": 19,
+      "release": 0,
+      "wait": [
+        {
+          "reason": "upstream",
+          "from": 0,
+          "to": 13,
+          "ticks": 13
+        },
+        {
+          "reason": "transport",
+          "from": 13,
+          "to": 19,
+          "ticks": 6
+        },
+        {
+          "reason": "cpu",
+          "from": 19,
+          "to": 24,
+          "ticks": 5
+        }
+      ],
+      "constraints": [
+        [
+          "cpu",
+          19,
+          24
+        ]
+      ],
+      "transfers": [
+        {
+          "source": "parcel-west",
+          "size": 24,
+          "ready": 11,
+          "start": 11,
+          "end": 17
+        },
+        {
+          "source": "parcel-east",
+          "size": 8,
+          "ready": 13,
+          "start": 17,
+          "end": 19
+        }
+      ]
+    },
+    "pack": {
+      "pool": "moss",
+      "start": 30,
+      "end": 35,
+      "data_ready": 30,
+      "release": 0,
+      "wait": [
+        {
+          "reason": "upstream",
+          "from": 0,
+          "to": 28,
+          "ticks": 28
+        },
+        {
+          "reason": "transport",
+          "from": 28,
+          "to": 30,
+          "ticks": 2
+        }
+      ],
+      "constraints": [],
+      "transfers": [
+        {
+          "source": "merge",
+          "size": 10,
+          "ready": 28,
+          "start": 28,
+          "end": 30
+        }
+      ]
+    },
+    "events": [
+      {
+        "at": 0,
+        "event": "start",
+        "step": "gather",
+        "attempt": 1
+      },
+      {
+        "at": 4,
+        "event": "succeeded",
+        "step": "gather",
+        "attempt": 1
+      },
+      {
+        "at": 6,
+        "event": "start",
+        "step": "parcel-east",
+        "attempt": 1
+      },
+      {
+        "at": 7,
+        "event": "start",
+        "step": "calibrate",
+        "attempt": 1
+      },
+      {
+        "at": 7,
+        "event": "start",
+        "step": "parcel-west",
+        "attempt": 1
+      },
+      {
+        "at": 11,
+        "event": "succeeded",
+        "step": "parcel-west",
+        "attempt": 1
+      },
+      {
+        "at": 12,
+        "event": "retry",
+        "step": "calibrate",
+        "attempt": 1
+      },
+      {
+        "at": 13,
+        "event": "succeeded",
+        "step": "parcel-east",
+        "attempt": 1
+      },
+      {
+        "at": 19,
+        "event": "start",
+        "step": "calibrate",
+        "attempt": 2
+      },
+      {
+        "at": 24,
+        "event": "succeeded",
+        "step": "calibrate",
+        "attempt": 2
+      },
+      {
+        "at": 24,
+        "event": "start",
+        "step": "merge",
+        "attempt": 1
+      },
+      {
+        "at": 28,
+        "event": "succeeded",
+        "step": "merge",
+        "attempt": 1
+      },
+      {
+        "at": 30,
+        "event": "start",
+        "step": "pack",
+        "attempt": 1
+      },
+      {
+        "at": 35,
+        "event": "succeeded",
+        "step": "pack",
+        "attempt": 1
+      }
+    ],
+    "report_id": "ecf73798bf7b3e6fc86e8d28ec16bd30cb8a11ccc3ff973f869bd528d0eb0791"
+  }
+}

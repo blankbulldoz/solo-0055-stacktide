@@ -1,0 +1,189 @@
+{
+  "slug": "window_e18_best_b5_k8",
+  "title": "e=18 全域最优之一 k=8",
+  "e": 18,
+  "b": 5,
+  "k": 8,
+  "flat": {
+    "finish": 30,
+    "status": "missed",
+    "completed": 6,
+    "deadline": 29,
+    "cal_fail": {
+      "start": 7,
+      "end": 12,
+      "outcome": "retry"
+    },
+    "cal_retry": {
+      "pool": "birch",
+      "start": 22,
+      "end": 27,
+      "release": 20,
+      "wait": [
+        {
+          "reason": "cpu",
+          "from": 20,
+          "to": 22,
+          "ticks": 2
+        }
+      ],
+      "constraints": [
+        [
+          "cpu",
+          20,
+          22
+        ]
+      ]
+    },
+    "merge": {
+      "pool": "birch",
+      "start": 18,
+      "end": 22,
+      "data_ready": 18,
+      "release": 0,
+      "wait": [
+        {
+          "reason": "upstream",
+          "from": 0,
+          "to": 13,
+          "ticks": 13
+        },
+        {
+          "reason": "transport",
+          "from": 13,
+          "to": 18,
+          "ticks": 5
+        }
+      ],
+      "constraints": [],
+      "transfers": [
+        {
+          "source": "parcel-west",
+          "size": 24,
+          "ready": 11,
+          "start": 11,
+          "end": 16
+        },
+        {
+          "source": "parcel-east",
+          "size": 8,
+          "ready": 13,
+          "start": 16,
+          "end": 18
+        }
+      ]
+    },
+    "pack": {
+      "pool": "silt",
+      "start": 27,
+      "end": 30,
+      "data_ready": 27,
+      "release": 0,
+      "wait": [
+        {
+          "reason": "upstream",
+          "from": 0,
+          "to": 27,
+          "ticks": 27
+        }
+      ],
+      "constraints": [],
+      "transfers": [
+        {
+          "source": "merge",
+          "size": 10,
+          "ready": 22,
+          "start": 22,
+          "end": 26
+        }
+      ]
+    },
+    "events": [
+      {
+        "at": 0,
+        "event": "start",
+        "step": "gather",
+        "attempt": 1
+      },
+      {
+        "at": 4,
+        "event": "succeeded",
+        "step": "gather",
+        "attempt": 1
+      },
+      {
+        "at": 6,
+        "event": "start",
+        "step": "parcel-east",
+        "attempt": 1
+      },
+      {
+        "at": 7,
+        "event": "start",
+        "step": "calibrate",
+        "attempt": 1
+      },
+      {
+        "at": 7,
+        "event": "start",
+        "step": "parcel-west",
+        "attempt": 1
+      },
+      {
+        "at": 11,
+        "event": "succeeded",
+        "step": "parcel-west",
+        "attempt": 1
+      },
+      {
+        "at": 12,
+        "event": "retry",
+        "step": "calibrate",
+        "attempt": 1
+      },
+      {
+        "at": 13,
+        "event": "succeeded",
+        "step": "parcel-east",
+        "attempt": 1
+      },
+      {
+        "at": 18,
+        "event": "start",
+        "step": "merge",
+        "attempt": 1
+      },
+      {
+        "at": 22,
+        "event": "succeeded",
+        "step": "merge",
+        "attempt": 1
+      },
+      {
+        "at": 22,
+        "event": "start",
+        "step": "calibrate",
+        "attempt": 2
+      },
+      {
+        "at": 27,
+        "event": "succeeded",
+        "step": "calibrate",
+        "attempt": 2
+      },
+      {
+        "at": 27,
+        "event": "start",
+        "step": "pack",
+        "attempt": 1
+      },
+      {
+        "at": 30,
+        "event": "succeeded",
+        "step": "pack",
+        "attempt": 1
+      }
+    ],
+    "report_id": "7d75850104912b0698846a58794bdaabc81676d3fdbd75ae02d9d7aca34e8d14"
+  }
+}
