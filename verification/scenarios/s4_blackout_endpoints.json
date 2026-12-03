@@ -1,0 +1,12 @@
+{
+  "name": "B0-S4 维护窗端点：起点贴左界、结束贴右界与跨窗推延",
+  "deadline": 6,
+  "pools": [
+    {"id": "pa", "cpu": 6, "memory": 16, "rate": 2, "bandwidth": 4, "blackouts": [[8, 12], [12, 15]]}
+  ],
+  "steps": [
+    {"id": "w1", "work": 8, "cpu": 3, "memory": 6, "pools": ["pa"], "release": 4},
+    {"id": "w2", "work": 6, "cpu": 3, "memory": 6, "pools": ["pa"]},
+    {"id": "w3", "work": 4, "cpu": 3, "memory": 6, "pools": ["pa"]}
+  ]
+}

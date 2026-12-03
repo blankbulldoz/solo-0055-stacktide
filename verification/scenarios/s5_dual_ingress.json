@@ -1,0 +1,15 @@
+{
+  "name": "B0-S5 两路搬运进同一入口：单通道串行与同刻就绪排序",
+  "deadline": 24,
+  "pools": [
+    {"id": "pa", "cpu": 8, "memory": 16, "rate": 2, "bandwidth": 3},
+    {"id": "pb", "cpu": 8, "memory": 16, "rate": 2, "bandwidth": 2}
+  ],
+  "steps": [
+    {"id": "q", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa"]},
+    {"id": "r", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa"]},
+    {"id": "x", "work": 4, "cpu": 2, "memory": 4, "pools": ["pb"], "inputs": [{"source": "r", "size": 5}]},
+    {"id": "y", "work": 4, "cpu": 2, "memory": 4, "pools": ["pb"], "inputs": [{"source": "q", "size": 4}]},
+    {"id": "z", "work": 2, "cpu": 2, "memory": 4, "pools": ["pa"]}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "B0-S7 组合边界：槽/内存双紧、同刻接力、维护窗端点、双路搬运、重试后下游",
+  "deadline": 40,
+  "pools": [
+    {"id": "pa", "cpu": 6, "memory": 14, "rate": 2, "bandwidth": 3, "blackouts": [[10, 13]]},
+    {"id": "pb", "cpu": 6, "memory": 14, "rate": 2, "bandwidth": 2},
+    {"id": "pc", "cpu": 4, "memory": 10, "rate": 2, "bandwidth": 2}
+  ],
+  "steps": [
+    {"id": "ca", "work": 6, "cpu": 4, "memory": 10, "pools": ["pa"], "failures": 1, "retries": 1, "backoff": 0},
+    {"id": "cb", "work": 4, "cpu": 4, "memory": 9, "pools": ["pa"], "release": 2},
+    {"id": "cc", "work": 4, "cpu": 3, "memory": 8, "pools": ["pb"]},
+    {"id": "cd", "work": 4, "cpu": 3, "memory": 8, "pools": ["pb"], "inputs": [{"source": "ca", "size": 5}, {"source": "cc", "size": 3}]},
+    {"id": "ce", "work": 4, "cpu": 4, "memory": 9, "pools": ["pc"], "inputs": [{"source": "cc", "size": 4}]},
+    {"id": "cf", "work": 2, "cpu": 3, "memory": 6, "pools": ["pa"], "inputs": [{"source": "ca", "size": 0}, {"source": "cd", "size": 0}]}
+  ]
+}

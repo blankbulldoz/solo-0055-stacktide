@@ -1,0 +1,14 @@
+{
+  "name": "B0-S6 重试完成后下游才获得输入：退避、发布与独立分支",
+  "deadline": 24,
+  "pools": [
+    {"id": "pa", "cpu": 6, "memory": 16, "rate": 2, "bandwidth": 3},
+    {"id": "pb", "cpu": 6, "memory": 16, "rate": 2, "bandwidth": 3}
+  ],
+  "steps": [
+    {"id": "r", "work": 4, "cpu": 3, "memory": 6, "pools": ["pa"], "failures": 1, "retries": 1, "backoff": 1},
+    {"id": "b", "work": 6, "cpu": 3, "memory": 6, "pools": ["pb"]},
+    {"id": "d", "work": 4, "cpu": 3, "memory": 6, "pools": ["pa"], "inputs": [{"source": "r", "size": 6}]},
+    {"id": "e", "work": 2, "cpu": 2, "memory": 4, "pools": ["pb"], "inputs": [{"source": "r", "size": 0}, {"source": "b", "size": 0}]}
+  ]
+}

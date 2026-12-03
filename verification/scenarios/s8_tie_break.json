@@ -1,0 +1,15 @@
+{
+  "name": "B0-S8 确定性择局：同刻候选按依赖秩、完成与任务 id 决断",
+  "deadline": 24,
+  "pools": [
+    {"id": "pa", "cpu": 8, "memory": 16, "rate": 2, "bandwidth": 4},
+    {"id": "pb", "cpu": 8, "memory": 16, "rate": 2, "bandwidth": 4}
+  ],
+  "steps": [
+    {"id": "t-long", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa", "pb"]},
+    {"id": "t-short", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa", "pb"]},
+    {"id": "t-tail", "work": 8, "cpu": 2, "memory": 4, "pools": ["pb"], "inputs": [{"source": "t-long", "size": 0}]},
+    {"id": "t-id-a", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa", "pb"]},
+    {"id": "t-id-b", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa", "pb"]}
+  ]
+}

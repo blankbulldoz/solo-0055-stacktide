@@ -1,0 +1,14 @@
+{
+  "name": "B0-S3 同一刻释放资源并开始另一次尝试：半开端点接力",
+  "deadline": 24,
+  "pools": [
+    {"id": "pa", "cpu": 4, "memory": 12, "rate": 2, "bandwidth": 4},
+    {"id": "pb", "cpu": 4, "memory": 12, "rate": 2, "bandwidth": 4}
+  ],
+  "steps": [
+    {"id": "a1", "work": 6, "cpu": 4, "memory": 8, "pools": ["pa"], "failures": 1, "retries": 1, "backoff": 0},
+    {"id": "a2", "work": 4, "cpu": 4, "memory": 8, "pools": ["pa"]},
+    {"id": "a3", "work": 4, "cpu": 4, "memory": 8, "pools": ["pb"]},
+    {"id": "a4", "work": 2, "cpu": 2, "memory": 4, "pools": ["pa"], "inputs": [{"source": "a1", "size": 0}]}
+  ]
+}

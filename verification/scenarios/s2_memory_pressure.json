@@ -1,0 +1,11 @@
+{
+  "name": "B0-S2 内存紧张：槽有余而内存触发逐段禁入",
+  "deadline": 20,
+  "pools": [
+    {"id": "pa", "cpu": 8, "memory": 10, "rate": 2, "bandwidth": 4}
+  ],
+  "steps": [
+    {"id": "m1", "work": 4, "cpu": 2, "memory": 7, "pools": ["pa"]},
+    {"id": "m2", "work": 4, "cpu": 2, "memory": 7, "pools": ["pa"]}
+  ]
+}

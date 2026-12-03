@@ -1,0 +1,12 @@
+{
+  "name": "B0-S1 计算槽紧张：单池槽位串行与半开复用",
+  "deadline": 20,
+  "pools": [
+    {"id": "pa", "cpu": 4, "memory": 24, "rate": 2, "bandwidth": 4}
+  ],
+  "steps": [
+    {"id": "s1", "work": 6, "cpu": 3, "memory": 4, "pools": ["pa"]},
+    {"id": "s2", "work": 4, "cpu": 3, "memory": 4, "pools": ["pa"]},
+    {"id": "s3", "work": 4, "cpu": 2, "memory": 4, "pools": ["pa"]}
+  ]
+}
