@@ -12,6 +12,7 @@
     {"id":"parcel-west", "work":16, "cpu":3, "memory":7, "pools":["silt"], "inputs":[{"source":"gather","size":9}]},
     {"id":"calibrate", "work":15, "cpu":4, "memory":12, "pools":["birch"], "release":7, "failures":1, "retries":1, "backoff":2},
     {"id":"merge", "work":12, "cpu":5, "memory":9, "pools":["birch"], "inputs":[{"source":"parcel-east","size":8},{"source":"parcel-west","size":24}]},
-    {"id":"pack", "work":9, "cpu":3, "memory":8, "pools":["moss","silt"], "inputs":[{"source":"merge","size":10},{"source":"calibrate","size":0}]}
+    {"id":"pack", "work":9, "cpu":3, "memory":8, "pools":["moss","silt"], "inputs":[{"source":"merge","size":10},{"source":"calibrate","size":0}], "failures":1, "retries":1, "backoff":0},
+    {"id":"pack-tail", "work":1, "cpu":1, "memory":1, "inputs":[{"source":"pack","size":0}]}
   ]
 }

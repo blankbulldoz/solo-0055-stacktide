@@ -1,12 +1,17 @@
 from .bounds import dependency_bound
 from .candidates import propose_placements
+from .result import freeze_result
 from .state import ScheduleState
 
 POLICY = 'earliest-start/1'
 
 
 def run_schedule(scenario, graph):
-    """Construct a deterministic non-preemptive schedule, without wall-clock I/O."""
+    """Construct a deterministic non-preemptive schedule, without wall-clock I/O.
+
+    Returns the mutable scheduling index and the relaxed bound. Callers that
+    only need the frozen submitted result should use :func:`submit_schedule`.
+    """
     bound = dependency_bound(scenario, graph)
     state = ScheduleState(scenario)
     waiting = {step.id: step.release for step in scenario.steps}
@@ -44,3 +49,14 @@ def run_schedule(scenario, graph):
         else:
             waiting[step.id] = retry_release
     return state, bound
+
+
+def submit_schedule(scenario, graph):
+    """Run the contest and freeze the ordered submitted result.
+
+    The temporary :class:`ScheduleState` calendars are owned by the run and can
+    be dropped afterwards; the returned ``SubmittedResult`` is the single source
+    for report projection and commit-prefix restoration.
+    """
+    state, bound = run_schedule(scenario, graph)
+    return freeze_result(scenario, state, bound, POLICY)

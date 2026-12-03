@@ -2,6 +2,7 @@ from pathlib import Path
 
 from ..model.document import decode
 from ..model.errors import InputError
+from ..records.boundary import inspect_request
 from ..records.replay import replay
 from ..records.report import calculate
 from ..views.comparison import compare_results
@@ -37,6 +38,8 @@ def post(path, raw):
         return calculate(body)
     if path == PREFIX + 'api/replay':
         return replay(body)
+    if path == PREFIX + 'api/inspect':
+        return inspect_request(body)
     if path == PREFIX + 'api/compare':
         if not isinstance(body, dict) or set(body) != {'left', 'right'}:
             raise InputError('对照', '需要 left 与 right 两份报告')

@@ -57,9 +57,11 @@
       "paths": [
         "stacktide/engine/candidates.py",
         "stacktide/engine/scheduler.py",
-        "stacktide/engine/state.py"
+        "stacktide/engine/state.py",
+        "stacktide/engine/result.py",
+        "stacktide/engine/restore.py"
       ],
-      "owned_facts": "候选、尝试、终态与成功结果",
+      "owned_facts": "候选、尝试、终态、成功结果与按提交次序的择局台账",
       "consumers": "transport、observations、records"
     },
     {
@@ -76,11 +78,12 @@
     },
     {
       "id": "records",
-      "responsibility": "内容身份、归档及复算",
+      "responsibility": "内容身份、归档、复算与择局边界排查",
       "paths": [
         "stacktide/records/identity.py",
         "stacktide/records/report.py",
-        "stacktide/records/replay.py"
+        "stacktide/records/replay.py",
+        "stacktide/records/boundary.py"
       ],
       "owned_facts": "输入身份、报告身份、格式及规则版本",
       "consumers": "web、observations"
@@ -275,6 +278,25 @@
       "success": "相同规则和输入产出完全一致的报告",
       "failure": "篡改或无法复算的内容被拒绝",
       "verification": "python3 -m examples.walkthrough replay"
+    },
+    {
+      "id": "boundary",
+      "name": "核对择局提交边界",
+      "entry": "examples.walkthrough boundary / POST api/inspect",
+      "module_ids": [
+        "planner",
+        "records",
+        "observations",
+        "web"
+      ],
+      "steps": [
+        "按引擎提交次序定位某次择局刚提交",
+        "只复原已选中放置的计算与入口占用",
+        "重建索引试算下一次放置并核对同刻事件与阻塞终态"
+      ],
+      "success": "候选池占用、重试候选、同刻交接事件与 stalled 终态全部与断言一致",
+      "failure": "把落选候选应用进占用、提交次序错位或终态与直接阻塞原因丢失",
+      "verification": "python3 -m examples.walkthrough boundary"
     }
   ],
   "complexity": {

@@ -1,0 +1,675 @@
+{
+  "bound": {
+    "earliest": {
+      "companion": 3,
+      "derive": 5,
+      "index": 6,
+      "seal": 8,
+      "unroll": 2
+    },
+    "end": 8,
+    "path": [
+      "unroll",
+      "derive",
+      "index",
+      "seal"
+    ],
+    "rank": {
+      "companion": 3,
+      "derive": 6,
+      "index": 3,
+      "seal": 2,
+      "unroll": 8
+    }
+  },
+  "events": [
+    {
+      "at": 0,
+      "attempt": 1,
+      "event": "start",
+      "step": "unroll"
+    },
+    {
+      "at": 2,
+      "attempt": 1,
+      "event": "succeeded",
+      "step": "unroll"
+    },
+    {
+      "at": 2,
+      "attempt": 1,
+      "event": "start",
+      "step": "derive"
+    },
+    {
+      "at": 7,
+      "attempt": 1,
+      "event": "start",
+      "step": "companion"
+    },
+    {
+      "at": 8,
+      "attempt": 1,
+      "event": "succeeded",
+      "step": "companion"
+    },
+    {
+      "at": 15,
+      "attempt": 1,
+      "event": "succeeded",
+      "step": "derive"
+    },
+    {
+      "at": 19,
+      "attempt": 1,
+      "event": "start",
+      "step": "index"
+    },
+    {
+      "at": 20,
+      "attempt": 1,
+      "event": "succeeded",
+      "step": "index"
+    },
+    {
+      "at": 22,
+      "attempt": 1,
+      "event": "start",
+      "step": "seal"
+    },
+    {
+      "at": 24,
+      "attempt": 1,
+      "event": "succeeded",
+      "step": "seal"
+    }
+  ],
+  "format": "stacktide/1",
+  "input_id": "2d8070009b1113d1d293c8454b1cbab008cefe7c6cbb84a5f888bce36f593d8f",
+  "lanes": [
+    {
+      "blackouts": [],
+      "compute": [
+        {
+          "attempt": 1,
+          "cpu": 3,
+          "end": 24,
+          "memory": 6,
+          "outcome": "succeeded",
+          "pool": "croft",
+          "start": 22,
+          "step": "seal"
+        }
+      ],
+      "cpu": 4,
+      "ingress": [
+        {
+          "attempt": 1,
+          "destination": "croft",
+          "end": 10,
+          "origin": "spire",
+          "ready": 8,
+          "size": 4,
+          "source": "companion",
+          "start": 8,
+          "step": "seal"
+        },
+        {
+          "attempt": 1,
+          "destination": "croft",
+          "end": 22,
+          "origin": "spire",
+          "ready": 20,
+          "size": 3,
+          "source": "index",
+          "start": 20,
+          "step": "seal"
+        }
+      ],
+      "load": [
+        {
+          "cpu": 3,
+          "from": 22,
+          "memory": 6,
+          "to": 24
+        }
+      ],
+      "memory": 8,
+      "pool": "croft"
+    },
+    {
+      "blackouts": [],
+      "compute": [
+        {
+          "attempt": 1,
+          "cpu": 4,
+          "end": 2,
+          "memory": 5,
+          "outcome": "succeeded",
+          "pool": "ridge",
+          "start": 0,
+          "step": "unroll"
+        },
+        {
+          "attempt": 1,
+          "cpu": 4,
+          "end": 15,
+          "memory": 9,
+          "outcome": "succeeded",
+          "pool": "ridge",
+          "start": 2,
+          "step": "derive"
+        }
+      ],
+      "cpu": 8,
+      "ingress": [],
+      "load": [
+        {
+          "cpu": 4,
+          "from": 0,
+          "memory": 5,
+          "to": 2
+        },
+        {
+          "cpu": 4,
+          "from": 2,
+          "memory": 9,
+          "to": 15
+        }
+      ],
+      "memory": 16,
+      "pool": "ridge"
+    },
+    {
+      "blackouts": [
+        [
+          10,
+          13
+        ]
+      ],
+      "compute": [
+        {
+          "attempt": 1,
+          "cpu": 4,
+          "end": 8,
+          "memory": 8,
+          "outcome": "succeeded",
+          "pool": "spire",
+          "start": 7,
+          "step": "companion"
+        },
+        {
+          "attempt": 1,
+          "cpu": 3,
+          "end": 20,
+          "memory": 8,
+          "outcome": "succeeded",
+          "pool": "spire",
+          "start": 19,
+          "step": "index"
+        }
+      ],
+      "cpu": 8,
+      "ingress": [
+        {
+          "attempt": 1,
+          "destination": "spire",
+          "end": 7,
+          "origin": "ridge",
+          "ready": 2,
+          "size": 15,
+          "source": "unroll",
+          "start": 2,
+          "step": "companion"
+        },
+        {
+          "attempt": 1,
+          "destination": "spire",
+          "end": 19,
+          "origin": "ridge",
+          "ready": 15,
+          "size": 12,
+          "source": "derive",
+          "start": 15,
+          "step": "index"
+        }
+      ],
+      "load": [
+        {
+          "cpu": 4,
+          "from": 7,
+          "memory": 8,
+          "to": 8
+        },
+        {
+          "cpu": 3,
+          "from": 19,
+          "memory": 8,
+          "to": 20
+        }
+      ],
+      "memory": 16,
+      "pool": "spire"
+    }
+  ],
+  "policy": "earliest-start/1",
+  "report_id": "1d385f840d267120c9adabea066ad213e9b8f39388309f2ee8568d9b6774bce3",
+  "scenario": {
+    "deadline": 20,
+    "name": "入口争用与快速池",
+    "pools": [
+      {
+        "bandwidth": 2,
+        "blackouts": [],
+        "cpu": 4,
+        "id": "croft",
+        "memory": 8,
+        "rate": 2
+      },
+      {
+        "bandwidth": 2,
+        "blackouts": [],
+        "cpu": 8,
+        "id": "ridge",
+        "memory": 16,
+        "rate": 1
+      },
+      {
+        "bandwidth": 3,
+        "blackouts": [
+          [
+            10,
+            13
+          ]
+        ],
+        "cpu": 8,
+        "id": "spire",
+        "memory": 16,
+        "rate": 5
+      }
+    ],
+    "steps": [
+      {
+        "backoff": 0,
+        "cpu": 4,
+        "failures": 0,
+        "id": "companion",
+        "inputs": [
+          {
+            "size": 15,
+            "source": "unroll"
+          }
+        ],
+        "memory": 8,
+        "pools": [
+          "spire"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 4
+      },
+      {
+        "backoff": 0,
+        "cpu": 4,
+        "failures": 0,
+        "id": "derive",
+        "inputs": [
+          {
+            "size": 6,
+            "source": "unroll"
+          }
+        ],
+        "memory": 9,
+        "pools": [
+          "ridge",
+          "spire"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 13
+      },
+      {
+        "backoff": 0,
+        "cpu": 3,
+        "failures": 0,
+        "id": "index",
+        "inputs": [
+          {
+            "size": 12,
+            "source": "derive"
+          }
+        ],
+        "memory": 8,
+        "pools": [
+          "spire"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 4
+      },
+      {
+        "backoff": 0,
+        "cpu": 3,
+        "failures": 0,
+        "id": "seal",
+        "inputs": [
+          {
+            "size": 4,
+            "source": "companion"
+          },
+          {
+            "size": 3,
+            "source": "index"
+          }
+        ],
+        "memory": 6,
+        "pools": [
+          "croft"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 3
+      },
+      {
+        "backoff": 0,
+        "cpu": 4,
+        "failures": 0,
+        "id": "unroll",
+        "inputs": [],
+        "memory": 5,
+        "pools": [
+          "ridge"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 2
+      }
+    ]
+  },
+  "steps": {
+    "companion": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 7,
+              "end": 8,
+              "pool": "spire",
+              "start": 7
+            }
+          ],
+          "cpu": 4,
+          "end": 8,
+          "memory": 8,
+          "outcome": "succeeded",
+          "placement": {
+            "constraints": [],
+            "data_ready": 7,
+            "end": 8,
+            "pool": "spire",
+            "release": 0,
+            "start": 7,
+            "transfers": [
+              {
+                "attempt": 1,
+                "destination": "spire",
+                "end": 7,
+                "origin": "ridge",
+                "ready": 2,
+                "size": 15,
+                "source": "unroll",
+                "start": 2,
+                "step": "companion"
+              }
+            ],
+            "upstream": 2
+          },
+          "pool": "spire",
+          "start": 7,
+          "step": "companion",
+          "wait": [
+            {
+              "from": 0,
+              "reason": "upstream",
+              "ticks": 2,
+              "to": 2
+            },
+            {
+              "from": 2,
+              "reason": "transport",
+              "ticks": 5,
+              "to": 7
+            }
+          ]
+        }
+      ],
+      "causes": [],
+      "status": "succeeded"
+    },
+    "derive": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 2,
+              "end": 15,
+              "pool": "ridge",
+              "start": 2
+            },
+            {
+              "data_ready": 4,
+              "end": 7,
+              "pool": "spire",
+              "start": 4
+            }
+          ],
+          "cpu": 4,
+          "end": 15,
+          "memory": 9,
+          "outcome": "succeeded",
+          "placement": {
+            "constraints": [],
+            "data_ready": 2,
+            "end": 15,
+            "pool": "ridge",
+            "release": 0,
+            "start": 2,
+            "transfers": [],
+            "upstream": 2
+          },
+          "pool": "ridge",
+          "start": 2,
+          "step": "derive",
+          "wait": [
+            {
+              "from": 0,
+              "reason": "upstream",
+              "ticks": 2,
+              "to": 2
+            }
+          ]
+        }
+      ],
+      "causes": [],
+      "status": "succeeded"
+    },
+    "index": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 19,
+              "end": 20,
+              "pool": "spire",
+              "start": 19
+            }
+          ],
+          "cpu": 3,
+          "end": 20,
+          "memory": 8,
+          "outcome": "succeeded",
+          "placement": {
+            "constraints": [],
+            "data_ready": 19,
+            "end": 20,
+            "pool": "spire",
+            "release": 0,
+            "start": 19,
+            "transfers": [
+              {
+                "attempt": 1,
+                "destination": "spire",
+                "end": 19,
+                "origin": "ridge",
+                "ready": 15,
+                "size": 12,
+                "source": "derive",
+                "start": 15,
+                "step": "index"
+              }
+            ],
+            "upstream": 15
+          },
+          "pool": "spire",
+          "start": 19,
+          "step": "index",
+          "wait": [
+            {
+              "from": 0,
+              "reason": "upstream",
+              "ticks": 15,
+              "to": 15
+            },
+            {
+              "from": 15,
+              "reason": "transport",
+              "ticks": 4,
+              "to": 19
+            }
+          ]
+        }
+      ],
+      "causes": [],
+      "status": "succeeded"
+    },
+    "seal": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 22,
+              "end": 24,
+              "pool": "croft",
+              "start": 22
+            }
+          ],
+          "cpu": 3,
+          "end": 24,
+          "memory": 6,
+          "outcome": "succeeded",
+          "placement": {
+            "constraints": [],
+            "data_ready": 22,
+            "end": 24,
+            "pool": "croft",
+            "release": 0,
+            "start": 22,
+            "transfers": [
+              {
+                "attempt": 1,
+                "destination": "croft",
+                "end": 10,
+                "origin": "spire",
+                "ready": 8,
+                "size": 4,
+                "source": "companion",
+                "start": 8,
+                "step": "seal"
+              },
+              {
+                "attempt": 1,
+                "destination": "croft",
+                "end": 22,
+                "origin": "spire",
+                "ready": 20,
+                "size": 3,
+                "source": "index",
+                "start": 20,
+                "step": "seal"
+              }
+            ],
+            "upstream": 20
+          },
+          "pool": "croft",
+          "start": 22,
+          "step": "seal",
+          "wait": [
+            {
+              "from": 0,
+              "reason": "upstream",
+              "ticks": 20,
+              "to": 20
+            },
+            {
+              "from": 20,
+              "reason": "transport",
+              "ticks": 2,
+              "to": 22
+            }
+          ]
+        }
+      ],
+      "causes": [],
+      "status": "succeeded"
+    },
+    "unroll": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 0,
+              "end": 2,
+              "pool": "ridge",
+              "start": 0
+            }
+          ],
+          "cpu": 4,
+          "end": 2,
+          "memory": 5,
+          "outcome": "succeeded",
+          "placement": {
+            "constraints": [],
+            "data_ready": 0,
+            "end": 2,
+            "pool": "ridge",
+            "release": 0,
+            "start": 0,
+            "transfers": [],
+            "upstream": 0
+          },
+          "pool": "ridge",
+          "start": 0,
+          "step": "unroll",
+          "wait": []
+        }
+      ],
+      "causes": [],
+      "status": "succeeded"
+    }
+  },
+  "summary": {
+    "attempts": 5,
+    "completed": 5,
+    "deadline": 20,
+    "deadline_status": "missed",
+    "dependency_floor": 8,
+    "finish": 24,
+    "moved": 34,
+    "steps": 5
+  }
+}

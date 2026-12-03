@@ -1,0 +1,379 @@
+{
+  "bound": {
+    "earliest": {
+      "audit": 6,
+      "catalog": null,
+      "count": 7,
+      "drill": 3,
+      "narrow": null
+    },
+    "end": null,
+    "path": [
+      "count"
+    ],
+    "rank": {
+      "audit": 3,
+      "catalog": 1,
+      "count": 4,
+      "drill": 6,
+      "narrow": 1
+    }
+  },
+  "events": [
+    {
+      "at": 0,
+      "attempt": 1,
+      "event": "start",
+      "step": "drill"
+    },
+    {
+      "at": 3,
+      "attempt": 1,
+      "event": "retry",
+      "step": "drill"
+    },
+    {
+      "at": 3,
+      "attempt": 1,
+      "event": "start",
+      "step": "count"
+    },
+    {
+      "at": 7,
+      "attempt": 1,
+      "event": "succeeded",
+      "step": "count"
+    },
+    {
+      "at": 7,
+      "attempt": 2,
+      "event": "start",
+      "step": "drill"
+    },
+    {
+      "at": 10,
+      "attempt": 2,
+      "event": "failed",
+      "step": "drill"
+    }
+  ],
+  "format": "stacktide/1",
+  "input_id": "926b1513afe611fd7bc5301cd05a49006e69d7e772911fcf2cc026c4441c16ac",
+  "lanes": [
+    {
+      "blackouts": [],
+      "compute": [],
+      "cpu": 2,
+      "ingress": [],
+      "load": [],
+      "memory": 8,
+      "pool": "brook"
+    },
+    {
+      "blackouts": [],
+      "compute": [
+        {
+          "attempt": 1,
+          "cpu": 2,
+          "end": 3,
+          "memory": 9,
+          "outcome": "retry",
+          "pool": "heath",
+          "start": 0,
+          "step": "drill"
+        },
+        {
+          "attempt": 1,
+          "cpu": 2,
+          "end": 7,
+          "memory": 2,
+          "outcome": "succeeded",
+          "pool": "heath",
+          "start": 3,
+          "step": "count"
+        },
+        {
+          "attempt": 2,
+          "cpu": 2,
+          "end": 10,
+          "memory": 9,
+          "outcome": "failed",
+          "pool": "heath",
+          "start": 7,
+          "step": "drill"
+        }
+      ],
+      "cpu": 4,
+      "ingress": [],
+      "load": [
+        {
+          "cpu": 2,
+          "from": 0,
+          "memory": 9,
+          "to": 3
+        },
+        {
+          "cpu": 2,
+          "from": 3,
+          "memory": 2,
+          "to": 7
+        },
+        {
+          "cpu": 2,
+          "from": 7,
+          "memory": 9,
+          "to": 10
+        }
+      ],
+      "memory": 10,
+      "pool": "heath"
+    }
+  ],
+  "policy": "earliest-start/1",
+  "report_id": "6a5a7a7b7eb4438ea9d1144f380cf6bb19eae0a3275a2faad05d498c38506b64",
+  "scenario": {
+    "deadline": 24,
+    "name": "耗尽重试后的阻塞",
+    "pools": [
+      {
+        "bandwidth": 6,
+        "blackouts": [],
+        "cpu": 2,
+        "id": "brook",
+        "memory": 8,
+        "rate": 4
+      },
+      {
+        "bandwidth": 4,
+        "blackouts": [],
+        "cpu": 4,
+        "id": "heath",
+        "memory": 10,
+        "rate": 2
+      }
+    ],
+    "steps": [
+      {
+        "backoff": 0,
+        "cpu": 1,
+        "failures": 0,
+        "id": "audit",
+        "inputs": [
+          {
+            "size": 1,
+            "source": "drill"
+          }
+        ],
+        "memory": 1,
+        "pools": [],
+        "release": 0,
+        "retries": 0,
+        "work": 9
+      },
+      {
+        "backoff": 0,
+        "cpu": 2,
+        "failures": 0,
+        "id": "catalog",
+        "inputs": [
+          {
+            "size": 0,
+            "source": "narrow"
+          }
+        ],
+        "memory": 8,
+        "pools": [
+          "brook"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 4
+      },
+      {
+        "backoff": 0,
+        "cpu": 2,
+        "failures": 0,
+        "id": "count",
+        "inputs": [],
+        "memory": 2,
+        "pools": [
+          "heath"
+        ],
+        "release": 3,
+        "retries": 0,
+        "work": 8
+      },
+      {
+        "backoff": 2,
+        "cpu": 2,
+        "failures": 2,
+        "id": "drill",
+        "inputs": [],
+        "memory": 9,
+        "pools": [
+          "heath"
+        ],
+        "release": 0,
+        "retries": 1,
+        "work": 6
+      },
+      {
+        "backoff": 0,
+        "cpu": 4,
+        "failures": 0,
+        "id": "narrow",
+        "inputs": [],
+        "memory": 8,
+        "pools": [
+          "brook"
+        ],
+        "release": 0,
+        "retries": 0,
+        "work": 6
+      }
+    ]
+  },
+  "steps": {
+    "audit": {
+      "attempts": [],
+      "causes": [
+        "drill"
+      ],
+      "status": "blocked"
+    },
+    "catalog": {
+      "attempts": [],
+      "causes": [
+        "narrow"
+      ],
+      "status": "blocked"
+    },
+    "count": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 0,
+              "end": 7,
+              "pool": "heath",
+              "start": 3
+            }
+          ],
+          "cpu": 2,
+          "end": 7,
+          "memory": 2,
+          "outcome": "succeeded",
+          "placement": {
+            "constraints": [],
+            "data_ready": 0,
+            "end": 7,
+            "pool": "heath",
+            "release": 3,
+            "start": 3,
+            "transfers": [],
+            "upstream": 0
+          },
+          "pool": "heath",
+          "start": 3,
+          "step": "count",
+          "wait": []
+        }
+      ],
+      "causes": [],
+      "status": "succeeded"
+    },
+    "drill": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidates": [
+            {
+              "data_ready": 0,
+              "end": 3,
+              "pool": "heath",
+              "start": 0
+            }
+          ],
+          "cpu": 2,
+          "end": 3,
+          "memory": 9,
+          "outcome": "retry",
+          "placement": {
+            "constraints": [],
+            "data_ready": 0,
+            "end": 3,
+            "pool": "heath",
+            "release": 0,
+            "start": 0,
+            "transfers": [],
+            "upstream": 0
+          },
+          "pool": "heath",
+          "start": 0,
+          "step": "drill",
+          "wait": []
+        },
+        {
+          "attempt": 2,
+          "candidates": [
+            {
+              "data_ready": 0,
+              "end": 10,
+              "pool": "heath",
+              "start": 7
+            }
+          ],
+          "cpu": 2,
+          "end": 10,
+          "memory": 9,
+          "outcome": "failed",
+          "placement": {
+            "constraints": [
+              [
+                "memory",
+                5,
+                7
+              ]
+            ],
+            "data_ready": 0,
+            "end": 10,
+            "pool": "heath",
+            "release": 5,
+            "start": 7,
+            "transfers": [],
+            "upstream": 0
+          },
+          "pool": "heath",
+          "start": 7,
+          "step": "drill",
+          "wait": [
+            {
+              "from": 5,
+              "reason": "memory",
+              "ticks": 2,
+              "to": 7
+            }
+          ]
+        }
+      ],
+      "causes": [],
+      "status": "failed"
+    },
+    "narrow": {
+      "attempts": [],
+      "causes": [],
+      "status": "ineligible"
+    }
+  },
+  "summary": {
+    "attempts": 3,
+    "completed": 1,
+    "deadline": 24,
+    "deadline_status": "incomplete",
+    "dependency_floor": null,
+    "finish": 10,
+    "moved": 0,
+    "steps": 5
+  }
+}
