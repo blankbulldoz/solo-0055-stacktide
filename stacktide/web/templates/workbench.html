@@ -24,6 +24,11 @@
       <label for="example">内置样例</label><select id="example"></select>
       <label for="document">计算图与工作池</label>
       <textarea id="document" rows="18" spellcheck="false" wrap="off" aria-describedby="notice"></textarea>
+      <div class="trial-options">
+        <label class="check"><input id="trial-mode" type="checkbox"> 期限优先试算</label>
+        <label for="trial-budget">预算</label>
+        <input id="trial-budget" type="number" min="1" max="60" value="8">
+      </div>
       <button id="run" class="run">执行试算 <span aria-hidden="true">→</span></button>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
       <details><summary>输入约定</summary><p>时间用整数刻度，资源和搬运量均为整数。工作量除以池速率后向上取整。维护窗形如 [14, 18)，结束刻度可以开工。依赖的搬运量设为 0 时只保留顺序约束。</p></details>
@@ -33,7 +38,7 @@
       <div id="metrics" class="metrics" aria-label="排程摘要"></div>
       <div class="sheet" id="observations">
         <nav class="tablist" aria-label="计算结果视图">
-          <button data-view="timeline" aria-pressed="true">时间轴</button><button data-view="steps" aria-pressed="false">任务与等待</button><button data-view="pools" aria-pressed="false">资源占用</button><button data-view="compare" aria-pressed="false">运行对照</button>
+          <button data-view="timeline" aria-pressed="true">时间轴</button><button data-view="steps" aria-pressed="false">任务与等待</button><button data-view="pools" aria-pressed="false">资源占用</button><button data-view="trial" aria-pressed="false">方案比较</button><button data-view="compare" aria-pressed="false">运行对照</button>
         </nav>
         <div id="panel" tabindex="-1"><p class="empty">正在读取内置样例…</p></div>
       </div>

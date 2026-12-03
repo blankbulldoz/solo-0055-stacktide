@@ -25,6 +25,9 @@ class Client:
     def schedule(self, key='merge-window'):
         return self.call('schedule', self.example(key))
 
+    def trial(self, key='pressure', budget=8):
+        return self.call('schedule', {**self.example(key), 'options': {'mode': 'deadline-first', 'budget': budget}})
+
 
 def rejected(client, route, document):
     try:
@@ -81,6 +84,16 @@ def wait(client):
             'derive': alternate['steps']['derive']['attempts'][0]}
 
 
+def trial(client):
+    report = client.trial('pressure', 8)
+    trial = report['trial']
+    return {'summary': report['summary'], 'options': report['options'],
+            'compared': trial['compared'], 'listed': trial['listed'], 'budget_exhausted': trial['budget_exhausted'],
+            'selected': trial['selected'], 'reason': trial['reason'],
+            'candidates': [{key: row[key] for key in ('position', 'id', 'finish', 'ingress_ticks', 'deadline_status')}
+                           for row in trial['candidates']]}
+
+
 def compare(client):
     original = client.schedule()
     edited = client.example()
@@ -110,7 +123,7 @@ def replay(client):
 
 
 WORKFLOWS = {'import': import_graph, 'bound': bound, 'plan': plan, 'transfer': transfer,
-             'retry': retries, 'resources': resources, 'wait': wait, 'compare': compare,
+             'retry': retries, 'resources': resources, 'wait': wait, 'trial': trial, 'compare': compare,
              'export': export, 'replay': replay}
 
 

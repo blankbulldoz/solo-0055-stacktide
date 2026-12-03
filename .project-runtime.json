@@ -25,6 +25,10 @@
       "command": "python3 -m examples.walkthrough plan"
     },
     {
+      "workflow_id": "trial",
+      "command": "python3 -m examples.walkthrough trial"
+    },
+    {
       "workflow_id": "transfer",
       "command": "python3 -m examples.walkthrough transfer"
     },

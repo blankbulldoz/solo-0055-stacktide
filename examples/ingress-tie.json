@@ -1,0 +1,12 @@
+{
+  "name": "同完工下比较入口占用",
+  "deadline": 25,
+  "pools": [
+    {"id":"alpha", "cpu":4, "memory":8, "rate":4, "bandwidth":1},
+    {"id":"beta", "cpu":4, "memory":8, "rate":4, "bandwidth":1}
+  ],
+  "steps": [
+    {"id":"a", "work":4, "cpu":1, "memory":2, "pools":["beta"]},
+    {"id":"b", "work":4, "cpu":1, "memory":2, "pools":["alpha","beta"], "release":20, "inputs":[{"source":"a","size":8}]}
+  ]
+}

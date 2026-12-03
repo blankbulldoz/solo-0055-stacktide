@@ -1,0 +1,15 @@
+{
+  "name": "联动两次放置才按期",
+  "deadline": 24,
+  "pools": [
+    {"id":"amber", "cpu":5, "memory":10, "rate":5, "bandwidth":5, "blackouts":[[5,11]]},
+    {"id":"birch", "cpu":4, "memory":8, "rate":3, "bandwidth":1},
+    {"id":"cedar", "cpu":4, "memory":10, "rate":4, "bandwidth":1, "blackouts":[[5,14]]}
+  ],
+  "steps": [
+    {"id":"a", "work":6, "cpu":2, "memory":6, "pools":["amber","cedar"], "release":4, "failures":1, "retries":1, "backoff":1},
+    {"id":"b", "work":2, "cpu":1, "memory":4, "pools":["amber","cedar","birch"], "inputs":[{"source":"a","size":0}]},
+    {"id":"c", "work":10, "cpu":1, "memory":1, "pools":["birch","cedar"], "inputs":[{"source":"a","size":4}]},
+    {"id":"d", "work":8, "cpu":4, "memory":2, "pools":["cedar"], "inputs":[{"source":"b","size":4},{"source":"c","size":2}]}
+  ]
+}

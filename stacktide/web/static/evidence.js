@@ -1,5 +1,5 @@
 import {el, makeTable, panel} from './dom.js'
-import {deadlines, outcomes, waits} from './vocabulary.js'
+import {deadlines, modes, outcomes, waits} from './vocabulary.js'
 
 export function headline(report, title, metrics, badge, footer) {
   const data = report.summary
@@ -10,13 +10,18 @@ export function headline(report, title, metrics, badge, footer) {
     ['依赖下界', data.dependency_floor ?? '—', '忽略资源竞争与搬运'],
     ['已完成任务', `${data.completed}/${data.steps}`, `共 ${data.attempts} 次尝试`],
     ['已搬运数据', data.moved, '跨池入口累计']]
+  if (report.trial) {
+    const trial = report.trial
+    rows.push(['试算比较', `${trial.compared}／${trial.listed}`, modes[trial.reason]])
+  }
   metrics.replaceChildren(...rows.map(([name, value, hint]) => {
     const node = el('div', '', 'metric')
     node.append(el('span', name), el('strong', value), el('small', hint))
     return node
   }))
   const chain = report.bound.path.join(' → ')
-  footer.replaceChildren(el('span', `报告 ${report.report_id.slice(0, 12)}${chain ? ` · 依赖下界路径 ${chain}` : ''}`))
+  const option = report.options ? ` · 选项 ${report.options.mode}${report.options.budget ? ` · 预算 ${report.options.budget}` : ''}` : ''
+  footer.replaceChildren(el('span', `报告 ${report.report_id.slice(0, 12)}${option}${chain ? ` · 依赖下界路径 ${chain}` : ''}`))
 }
 
 function attemptDetails(attempt) {
@@ -75,5 +80,28 @@ export function poolsView(report) {
     if (lane.blackouts.length) box.append(el('p', `仅计算停用 ${lane.blackouts.map(span => `[${span[0]}, ${span[1]})`).join('、')}`))
     frame.append(box)
   }
+  return frame
+}
+
+export function trialView(report) {
+  const {frame} = panel('方案比较')
+  if (!report.trial) {
+    frame.append(el('p', '本次按最早开工规则计算，没有比较备选方案。勾选「期限优先试算」并设置预算后重新执行。', 'empty'))
+    return frame
+  }
+  const trial = report.trial
+  const chosen = trial.candidates.find(row => row.id === trial.selected)
+  const closure = trial.budget_exhausted
+    ? `预算 ${trial.budget} 已用完，本次列出 ${trial.listed} 个方案，已比较 ${trial.compared} 个，还有 ${trial.remaining} 个备选未比较。`
+    : `预算 ${trial.budget} 未用完，本次列出的 ${trial.listed} 个方案已全部比较。`
+  frame.append(el('p', `比较 ${trial.compared} 个方案，最终选择 ${chosen.id}（第 ${trial.selected_position + 1} 个）· ${modes[trial.reason]}`, 'empty'))
+  frame.append(el('p', closure, 'empty'))
+  frame.append(makeTable(['顺序', '方案', '完成刻度', '入口占用刻度', '全图成功', '期限'], trial.candidates.map(row => {
+    const cell = el('span', row.id === trial.selected ? '✓ 已选' : '')
+    const name = el('span')
+    name.append(el('code', row.id), cell)
+    return [row.position + 1, name, row.finish, row.ingress_ticks, row.completed ? '是' : '否',
+      deadlines[row.deadline_status]]
+  }), '试算方案比较'))
   return frame
 }

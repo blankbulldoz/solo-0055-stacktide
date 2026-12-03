@@ -1,6 +1,6 @@
 import {download, request} from './api.js'
 import {comparison} from './compare.js'
-import {headline, poolsView, stepsView} from './evidence.js'
+import {headline, poolsView, stepsView, trialView} from './evidence.js'
 import {timeline} from './timeline.js'
 
 const find = id => document.getElementById(id)
@@ -8,8 +8,10 @@ const editor = find('document')
 const picker = find('example')
 const file = find('report-file')
 const panel = find('panel')
+const trialMode = find('trial-mode')
+const budget = find('trial-budget')
 const tabs = [...document.querySelectorAll('[data-view]')]
-const freeze = [editor, picker, find('reset'), find('run'), find('load-report')]
+const freeze = [editor, picker, find('reset'), find('run'), find('load-report'), trialMode, budget]
 let report, reference, delta, focused
 let view = 'timeline'
 let busy = false
@@ -40,6 +42,7 @@ function render() {
     timeline: () => timeline(report, inspect),
     steps: () => stepsView(report, focused),
     pools: () => poolsView(report),
+    trial: () => trialView(report),
     compare: () => comparison(report, reference, delta, busy, () => {
       reference = report
       delta = undefined
@@ -73,6 +76,12 @@ function install(result) {
   delta = undefined
 }
 
+function currentRequest() {
+  const document = JSON.parse(editor.value)
+  if (!trialMode.checked) return JSON.stringify(document)
+  return JSON.stringify({...document, options: {mode: 'deadline-first', budget: Number(budget.value)}})
+}
+
 async function loadSample() {
   const example = await request(`examples/${picker.value}`)
   editor.value = JSON.stringify(example, null, 2)
@@ -87,7 +96,7 @@ function runComparison() {
 
 find('run').addEventListener('click', () => operation(async () => {
   notify('正在试算…')
-  install(await request('schedule', editor.value))
+  install(await request('schedule', currentRequest()))
   notify('排程结果已更新。')
 }))
 find('reset').addEventListener('click', () => operation(async () => { await loadSample(); notify('已恢复样例输入。') }))
@@ -102,6 +111,10 @@ file.addEventListener('change', () => {
     if (selected.size > 16 * 1024 * 1024) throw new Error('报告超过 16 MiB。')
     const result = await request('replay', await selected.text())
     editor.value = JSON.stringify(result.scenario, null, 2)
+    if (result.options) {
+      trialMode.checked = true
+      budget.value = String(result.options.budget)
+    }
     install(result)
     notify('报告已按原输入完整复算。')
   })
@@ -110,6 +123,6 @@ tabs.forEach(tab => tab.addEventListener('click', () => setView(tab.dataset.view
 operation(async () => {
   for (const record of await request('examples')) picker.add(new Option(record.name, record.id))
   await loadSample()
-  install(await request('schedule', editor.value))
+  install(await request('schedule', currentRequest()))
   notify('已执行内置样例。')
 })

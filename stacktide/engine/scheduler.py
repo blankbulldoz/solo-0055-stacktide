@@ -4,9 +4,20 @@ from .state import ScheduleState
 
 POLICY = 'earliest-start/1'
 
+PLACEMENTS = {
+    'earliest-start': lambda item: item.order_key(),
+    'earliest-finish': lambda item: (item.end, item.start, item.pool),
+    'ingress-first': lambda item: (sum(move.end - move.start for move in item.transfers),
+                                   item.end, item.start, item.pool),
+}
 
-def run_schedule(scenario, graph):
+
+def run_schedule(scenario, graph, placement='earliest-start', pins=()):
     """Construct a deterministic non-preemptive schedule, without wall-clock I/O."""
+    if placement not in PLACEMENTS:
+        raise ValueError(f'unknown placement policy {placement}')
+    preference = PLACEMENTS[placement]
+    pinned = dict(pins)
     bound = dependency_bound(scenario, graph)
     state = ScheduleState(scenario)
     waiting = {step.id: step.release for step in scenario.steps}
@@ -30,7 +41,12 @@ def run_schedule(scenario, graph):
                 state.block(key, 'ineligible', ())
                 waiting.pop(key)
                 continue
-            choice = min(placements, key=lambda item: item.order_key())
+            choices = placements
+            if key in pinned:
+                narrowed = tuple(item for item in placements if item.pool == pinned[key])
+                if narrowed:
+                    choices = narrowed
+            choice = min(choices, key=preference)
             order = (choice.start, -bound['rank'][key], choice.end, key)
             contest.append((order, step, number, choice, placements))
         if not contest:

@@ -63,6 +63,15 @@
       "consumers": "transport、observations、records"
     },
     {
+      "id": "trial",
+      "responsibility": "在预算内比较期限优先的备选放置方案",
+      "paths": [
+        "stacktide/engine/plans.py"
+      ],
+      "owned_facts": "方案目录、比较次数预算、选择顺序与保留原计划",
+      "consumers": "records、web"
+    },
+    {
       "id": "observations",
       "responsibility": "构造时间线和两个实算结果的观察视图",
       "paths": [
@@ -151,6 +160,25 @@
       "success": "真实尝试不跨维护窗并说明是否按期",
       "failure": "合法的排程可以错过期限",
       "verification": "python3 -m examples.walkthrough plan"
+    },
+    {
+      "id": "trial",
+      "name": "期限优先试算",
+      "entry": "期限优先试算 → 方案比较",
+      "module_ids": [
+        "planner",
+        "trial",
+        "records",
+        "observations",
+        "web"
+      ],
+      "steps": [
+        "勾选期限优先并设置预算 → 执行试算",
+        "查看比较数与入选方案，确认预算是否用完"
+      ],
+      "success": "全图按期的方案按入口占用与完工入选，预算为 1 保留原计划",
+      "failure": "没有全图成功方案时保留原计划并标明比较范围",
+      "verification": "python3 -m examples.walkthrough trial"
     },
     {
       "id": "transfer",

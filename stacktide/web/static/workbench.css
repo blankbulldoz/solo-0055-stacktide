@@ -11,6 +11,10 @@
 .text-button{border:0;background:transparent;padding:.3rem;color:var(--deep)}
 select,textarea{width:100%;border-radius:5px;border:1px solid #bec9b9;background:#f8f9f2;padding:.52rem}
 textarea{height:clamp(250px,38vh,410px);min-height:150px;resize:vertical;font: .76rem/1.6 var(--mono);tab-size:2}
+.trial-options{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.5rem;font-size:.78rem;color:var(--muted)}
+.trial-options label{font-weight:650}
+.trial-options .check{display:flex;align-items:center;gap:.4rem;color:var(--deep)}
+.trial-options input[type="number"]{width:5.2rem;border-radius:5px;border:1px solid #bec9b9;background:#f8f9f2;padding:.35rem .4rem}
 .run{background:var(--deep);border-color:var(--deep);color:#fff;display:flex;justify-content:space-between;padding:.68rem .8rem}
 .run:hover:not(:disabled){color:var(--deep)}
 .notice{min-height:1rem;color:var(--muted);font-size:.77rem;line-height:1.5;overflow-wrap:anywhere}

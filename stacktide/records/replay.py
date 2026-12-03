@@ -1,7 +1,7 @@
 from ..engine.scheduler import POLICY
 from ..model.errors import InputError
 from .identity import digest
-from .report import FORMAT, calculate
+from .report import FORMAT, calculate_with
 
 
 def replay(report):
@@ -14,7 +14,7 @@ def replay(report):
         raise InputError('报告', '无法规范化报告内容') from exc
     if not intact:
         raise InputError('report_id', '报告内容与标识不匹配')
-    result = calculate(report.get('scenario'))
+    result = calculate_with(report.get('scenario'), report.get('options'))
     if result['report_id'] != report['report_id']:
         raise InputError('报告', '报告标识成立，但按所附场景复算后的结果不一致')
     return result
